@@ -43,7 +43,7 @@ export default function Login_Seller() {
     >
       <section className="bg-white overflow-hidden">
         <div className="flex flex-wrap">
-          <div className="w-full md:w-[58.333333%] lg:w-[83.333333%] xl:w-[75%] 2xl:w-1/2 mx-auto lg:py-[1.5rem]">
+          <div className="w-full md:w-[58.333333%] lg:w-[83.333333%] xl:w-[75%] min-[1500px]:w-1/2 mx-auto lg:py-[1.5rem]">
             <div className="bg-white shadow-none rounded-none border-0">
               <div className="flex flex-wrap">
 
