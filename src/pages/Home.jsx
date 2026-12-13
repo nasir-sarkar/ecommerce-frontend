@@ -263,3 +263,401 @@ function PreOrderCard({ p, navigate }) {
     </div>
   )
 }
+
+export default function Home() {
+  const navigate = useNavigate()
+  const [home, setHome]       = useState(null)
+  const [loading, setLoading] = useState(true)
+
+  /* refs for scrollable rows */
+  const auctionRef    = useRef(null)
+  const classifiedRef = useRef(null)
+  
+  const [todayDealIndex, setTodayDealIndex] = useState(0)
+
+  useEffect(() => {
+    fetch(`${API_URL}/home`)
+      .then(r => r.json())
+      .then(json => { setHome(json); setLoading(false) })
+      .catch(() => setLoading(false))
+  }, [])
+
+  if (loading) return null  
+
+  /* destructure with safe fallbacks */
+  const {
+    heroBanners        = [],
+    flashDealBanner    = '',
+    flashDealEnd       = '',
+    hotCategories      = [],
+    featuredCategories = [],
+    promotionBanners   = [],
+    shopsLongBanner    = '',
+    featuredProductsSmall = [],
+    bestSellingProducts   = [],
+    todayDealProducts     = [],
+    auctionProducts       = [],
+    classifiedAds         = [],
+    preOrderProducts      = [],
+    allProducts           = [],
+  } = home || {}
+
+  // Best Selling products 
+  const bestSellingRow = bestSellingProducts.slice(0, 5)
+  
+  // All Products
+  const allProductsDisplay = allProducts.slice(0, 12)
+
+  /* scroll helpers */
+  const scrollBy = (ref, amount) => {
+    if (ref.current) ref.current.scrollBy({ left: amount, behavior: 'smooth' })
+  }
+
+
+  /* Today's Deal navigation handlers */
+  const handlePrevDeal = () => {
+    setTodayDealIndex(prev => (prev === 0 ? todayDealProducts.length - 1 : prev - 1))
+  }
+  
+  const handleNextDeal = () => {
+    setTodayDealIndex(prev => (prev === todayDealProducts.length - 1 ? 0 : prev + 1))
+  }
+
+  return (
+    <div>
+      {/* HERO */}
+      <div className="py-8 bg-[#f5f5f5]">
+        <Container>
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 lg:items-stretch">
+            {/* Hero Slider */}
+            <div className="lg:col-span-2">
+              <HeroSlider heroBanners={heroBanners} />
+            </div>
+
+            {/* Right panel */}
+            <div className="lg:col-span-3 flex flex-col gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Flash Deal Banner */}
+                <div className="relative rounded-[6px] overflow-hidden bg-[#f3f4f6]" style={{ minHeight: 220 }}>
+                  <a href="/flash-sale" className="block h-full" onClick={e => { e.preventDefault(); navigate('/flash-sale') }}>
+                    <img src={flashDealBanner} alt="Flash Sale"
+                      className="w-full h-full object-cover rounded-[6px] min-h-[220px]"
+                      style={{ minHeight: 220 }}
+                      onError={e => { e.target.src = PH }} />
+                    <div className="absolute bottom-0 w-full py-3 px-2">
+                      <CountdownTimer endTime={flashDealEnd} />
+                    </div>
+                  </a>
+                </div>
+
+
+                {/* Hot Categories */}
+                <div>
+                  <div className="flex items-center gap-2 mb-3 pl-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="20" viewBox="0 0 188 255">
+                      <path d="M187.899,164.809C185.803,214.868,144.574,254.812,94,254.812,42.085,254.812,0,211.312,0,160.812,0,154.062-.121,140.572,10,117.812c6.057-13.621,9.856-22.178,12-30,1.178-4.299,3.469-11.129,10,0,3.851,6.562,4,16,4,16s14.328-10.995,24-32c14.179-30.793,2.866-49.2-1-62-1.338-4.428-2.178-12.386,7,0,9.352,3.451,34.076,20.758,47,39,18.445,26.035,25,51,25,51s5.906-7.33,8-15c2.365-8.661,2.4-17.239,10-8.999,7.227,8.787,17.96,25.3,24,41C190.969,137.321,187.899,164.809,187.899,164.809Z" fill="#ff4c0d"/>
+                      <path d="M94,254.812C58.101,254.812,29,225.711,29,189.812c0-21.661,8.729-34.812,26.896-52.646C67.528,125.747,78.415,111.722,83.042,102.172c.911-1.88,2.984-11.677,10.977-.206,4.193,6.016,10.766,16.715,14.981,25.846,7.266,15.743,9,31,9,31s7.121-4.196,12-15c1.573-3.482,4.753-16.664,13.643-3.484,6.523,9.672,15.484,27.062,15.357,49.484C159,225.711,129.898,254.812,94,254.812Z" fill="#fc9502"/>
+                      <path d="M95,183.812c9.25,0,9.25,17.129,21,40,7.824,15.229-3.879,31-21,31s-26-13.879-26-31S85.75,183.812,95,183.812Z" fill="#fce202"/>
+                    </svg>
+                    <span className="text-[16px] font-bold">Hot Categories</span>
+                  </div>
+                  <div className="grid grid-cols-4 gap-2">
+                    {hotCategories.map((cat, i) => (
+                      <div key={i}
+                        className="flex flex-col items-center cursor-pointer group"
+                        onClick={() => navigate(`/category/${encodeCategoryName(cat.name)}`)}
+                      >
+                        <div className="w-[70px] h-[70px] md:w-[58px] md:h-[58px] xl:w-[80px] xl:h-[80px] rounded-[6px] overflow-hidden bg-white border border-[#f3f4f6] group-hover:border-[#0080FF]/30 transition-colors">
+                          <img src={cat.img} alt={cat.name}
+                            className="w-full h-full object-contain p-1 group-hover:scale-105 transition-transform"
+                            onError={e => { e.target.src = PH }} />
+                        </div>
+                        <p className="text-[10px] text-center mt-1 text-[#4b5563] line-clamp-2 group-hover:text-[#0080FF] transition-colors leading-tight">
+                          {cat.name}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Featured Products small list */}
+              {featuredProductsSmall.length > 0 && (
+                <div className="mt-auto">
+                  <FeaturedProductsRow products={featuredProductsSmall} navigate={navigate} />
+                </div>
+              )}
+            </div>
+          </div>
+        </Container>
+      </div>
+
+
+      {/* FEATURED CATEGORIES */}
+      {featuredCategories.length > 0 && (
+        <div className="py-5 bg-white">
+          <Container>
+            <div className="border border-[#e8f4ff] rounded-[6px] p-4 bg-[#f0f7ff]">
+              <div className="flex items-stretch gap-3">
+                <div className="flex-shrink-0 bg-[#0080FF] text-white rounded px-3 py-3 min-w-[160px]">
+                  <p className="text-sm font-bold leading-tight mb-1">Featured Categories</p>
+                  <p className="text-[10px] text-white/80 mb-3 leading-tight">Categorize clothing & shining Hearts across our marketplace</p>
+                  <Link to="/categories" className="w-full">
+                    <button className="bg-white text-[#0080FF] text-[11px] px-3 py-1 rounded font-medium w-full">
+                      All categories
+                    </button>
+                  </Link>
+                </div>
+                <div className="flex-1 overflow-hidden">
+                  <div className="flex gap-3 overflow-x-auto pb-1 no-scrollbar">
+                    {featuredCategories.map((cat, i) => (
+                      <div key={i}
+                        className="flex-shrink-0 w-[110px] cursor-pointer group"
+                        onClick={() => navigate(`/category/${encodeCategoryName(cat.name)}`)}
+                      >
+                        <div className="bg-white rounded-[6px] overflow-hidden aspect-[4/3] border border-[#f3f4f6] group-hover:border-[#0080FF]/30 transition-colors">
+                          <img src={cat.img} alt={cat.name}
+                            className="w-full h-full object-contain p-2 group-hover:scale-105 transition-transform"
+                            onError={e => { e.target.src = PH }} />
+                        </div>
+                        <p className="text-[11px] text-center mt-1 text-[#4b5563] group-hover:text-[#0080FF] transition-colors font-medium leading-tight">
+                          {cat.name}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Container>
+        </div>
+      )}
+
+
+      {/* BEST SELLING + TODAY'S DEAL */}
+      {(bestSellingRow.length > 0 || todayDealProducts.length > 0) && (
+        <div className="py-5 bg-white">
+          <Container>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              {bestSellingRow.length > 0 && (
+                <div className="lg:col-span-2 bg-[#A8BD98] rounded-[6px] p-4">
+                  <SectionHeader title="Best Selling" />
+                  <div className="grid grid-cols-5 gap-3">
+                    {bestSellingRow.map(p => <ProductCardWithBadge key={p._id} product={p} showBadge={false} />)}
+                  </div>
+                </div>
+              )}
+              {todayDealProducts.length > 0 && (
+                <div className="bg-white border border-[#f3f4f6] rounded-[6px] p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <h2 className="text-[17px] font-bold text-[#111827]">Todays Deal</h2>
+                    <div className="flex gap-1">
+                      <button onClick={handlePrevDeal} className="w-7 h-7 rounded-full border border-[#e5e7eb] flex items-center justify-center hover:bg-[#0080FF] hover:text-white hover:border-[#0080FF] transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7"/>
+                        </svg>
+                      </button>
+                      <button onClick={handleNextDeal} className="w-7 h-7 rounded-full border border-[#e5e7eb] flex items-center justify-center hover:bg-[#0080FF] hover:text-white hover:border-[#0080FF] transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div>
+                    {todayDealProducts.length > 0 && (
+                      <ProductCardWithBadge product={todayDealProducts[todayDealIndex]} />
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          </Container>
+        </div>
+      )}
+
+
+      {/* PROMOTION BANNERS */}
+      {promotionBanners.length > 0 && (
+        <div className="py-4">
+          <Container>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {promotionBanners.map((b, i) => (
+                <div key={i} className="rounded-[6px] overflow-hidden cursor-pointer group">
+                  <img src={b.img} alt={b.alt}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    onError={e => { e.target.src = PH }} />
+                </div>
+              ))}
+            </div>
+          </Container>
+        </div>
+      )}
+
+
+      {/* AUCTION */}
+      {auctionProducts.length > 0 && (
+        <div className="py-5">
+          <Container>
+            <div className="bg-[#f9f4e8] rounded-[6px] overflow-hidden">
+              <div className="flex">
+                <div className="bg-[#8B6914] flex items-center justify-center px-4"
+                  style={{ writingMode:'vertical-rl', textOrientation:'mixed' }}>
+                  <span className="text-white font-black text-lg tracking-[6px] uppercase rotate-180">AUCTION</span>
+                </div>
+                <div className="flex-1 p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <div>
+                      <h2 className="text-[18px] font-bold text-[#111827]">Auction Products</h2>
+                      <p className="text-[12px] text-[#6b7280]">Products: {auctionProducts.length}</p>
+                    </div>
+                    <div className="flex gap-1">
+                      <button onClick={() => scrollBy(auctionRef, -300)} className="w-7 h-7 rounded-full border border-[#e5e7eb] flex items-center justify-center hover:bg-[#0080FF] hover:text-white hover:border-[#0080FF] transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7"/>
+                        </svg>
+                      </button>
+                      <button onClick={() => scrollBy(auctionRef, 300)} className="w-7 h-7 rounded-full border border-[#e5e7eb] flex items-center justify-center hover:bg-[#0080FF] hover:text-white hover:border-[#0080FF] transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div ref={auctionRef} className="flex gap-4 overflow-x-auto no-scrollbar pb-1">
+                    {auctionProducts.map(item => (
+                      <div key={item._id} className="flex-shrink-0 w-[210px] bg-white rounded p-3 border border-[#f3f4f6] cursor-pointer hover:shadow-md transition-shadow"
+                        onClick={() => navigate(`/product/${item._id}`)}>
+                        <div className="relative">
+                          {item.badge && (
+                            <span className={`absolute top-0 left-0 z-10 text-[10px] font-bold px-1.5 py-0.5 text-white rounded ${getBadgeColor(item.badge)}`}>
+                              {item.badge}
+                            </span>
+                          )}
+                          <img src={item.image || PH} alt={item.title} className="w-full aspect-square object-contain mb-2"
+                            onError={e => { e.target.src = PH }} />
+                        </div>
+                        <p className="text-[13px] font-medium text-[#374151] line-clamp-2">{item.title}</p>
+                        <p className="text-[14px] font-bold text-[#111827] mt-1">${typeof item.price === 'number' ? item.price.toFixed(2) : item.price}</p>
+                        <button className="mt-2 w-full bg-[#0080FF] text-white text-[12px] py-1.5 rounded hover:bg-blue-600 transition-colors font-medium">
+                          Bid Now
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Container>
+        </div>
+      )}
+
+
+      {/* CLASSIFIED ADS */}
+      {classifiedAds.length > 0 && (
+        <div className="py-5 bg-[#f5f5f5]">
+          <Container>
+            <div className="flex items-baseline justify-between mb-3">
+              <div>
+                <h2 className="text-[16px] font-bold">Classified Ads</h2>
+                <p className="text-[12px] text-[#6b7280] mt-0.5">Products ({classifiedAds.length})</p>
+              </div>
+              <div className="flex gap-1">
+                <button onClick={() => scrollBy(classifiedRef, -300)} className="w-7 h-7 rounded-full border border-[#e5e7eb] bg-white flex items-center justify-center hover:bg-[#0080FF] hover:text-white hover:border-[#0080FF] transition-all">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7"/>
+                  </svg>
+                </button>
+                <button onClick={() => scrollBy(classifiedRef, 300)} className="w-7 h-7 rounded-full border border-[#e5e7eb] bg-white flex items-center justify-center hover:bg-[#0080FF] hover:text-white hover:border-[#0080FF] transition-all">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div ref={classifiedRef} className="flex gap-4 overflow-x-auto no-scrollbar pb-1">
+              {classifiedAds.map(item => (
+                <ClassifiedAdCard key={item._id} item={item} navigate={navigate} />
+              ))}
+            </div>
+          </Container>
+        </div>
+      )}
+
+
+      {/* NEWEST PREORDER PRODUCTS */}
+      {preOrderProducts.length > 0 && (
+        <div className="py-5">
+          <Container>
+            <div className="border border-[#e5e7eb] rounded-[6px] overflow-hidden">
+              <div className="flex items-center justify-between p-4 border-b border-[#f3f4f6] bg-[#f9fafb]">
+                <div className="flex items-center gap-2">
+                  <div className="bg-[#f3af3d] text-white rounded p-1.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                  </div>
+                  <span className="font-bold text-[15px] text-[#1f2937]">Newest Preorder Products</span>
+                </div>
+              </div>
+              <div className="p-4">
+                <div className="flex gap-4">
+                  <div className="hidden md:flex flex-col justify-center bg-[#e8f4ff] rounded-[6px] p-4 min-w-[150px] max-w-[160px]">
+                    <span className="bg-[#f3af3d] text-white text-[10px] font-bold px-2 py-1 rounded mb-3 text-center leading-tight">
+                      Limited Pre-Orders Available
+                    </span>
+                    <div className="bg-[#0080FF] text-white text-[12px] px-3 py-1.5 rounded font-medium text-center" style={{ cursor: 'default' }}>
+                      Get More Now
+                    </div>
+                  </div>
+                  <div className="flex-1 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                    {preOrderProducts.map(p => (
+                      <PreOrderCard key={p._id} p={p} navigate={navigate} />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Container>
+        </div>
+      )}
+
+
+      {/* SHOP BANNER IMAGE */}
+      {shopsLongBanner && (
+        <div className="py-5">
+          <Container>
+            <Link to="/categories" className="block w-full rounded-[6px] overflow-hidden group cursor-pointer">
+              <img
+                src={shopsLongBanner}
+                alt="Shop Banner"
+                className="w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                onError={e => { e.target.style.display = 'none' }}
+              />
+            </Link>
+          </Container>
+        </div>
+      )}
+
+
+      {/* ALL PRODUCTS GRID */}
+      {allProductsDisplay.length > 0 && (
+        <div className="py-5">
+          <Container>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
+              {allProductsDisplay.map(p => <ProductCardWithBadge key={p._id} product={p} />)}
+            </div>
+            <div className="text-center mt-6">
+              <button 
+                onClick={() => navigate('/categories')}
+                className="border border-[#d1d5db] text-[#374151] px-10 py-2 rounded text-sm font-medium hover:border-[#0080FF] hover:text-[#0080FF] transition-colors"
+              >
+                Load More
+              </button>
+            </div>
+          </Container>
+        </div>
+      )}
+    </div>
+  )
+}
