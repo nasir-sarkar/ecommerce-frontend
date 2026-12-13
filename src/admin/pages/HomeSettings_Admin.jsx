@@ -312,3 +312,452 @@ function SaveBtn({ saving, onClick }) {
     </div>
   )
 }
+
+// TAB CONTENTS
+
+function HomeSliderTab({ data, onUpdate, saving }) {
+  const [uploading, setUploading] = useState({})
+
+  const uploadImg = async (file, index) => {
+    setUploading(p => ({ ...p, [index]: true }))
+    const fd = new FormData()
+    fd.append('image', file)
+    try {
+      const res = await fetch(`${API_URL}/upload`, { method: 'POST', body: fd })
+      if (!res.ok) throw new Error()
+      const { url } = await res.json()
+      const newData = [...data]
+      newData[index] = { ...newData[index], img: url }
+      onUpdate(newData, false)
+    } catch {
+      alert('Image upload failed')
+    } finally {
+      setUploading(p => ({ ...p, [index]: false }))
+    }
+  }
+
+  const updateLink = (index, link) => {
+    const newData = [...data]
+    newData[index] = { ...newData[index], link }
+    onUpdate(newData, false)
+  }
+
+  const removeRow = (index) => {
+    const newData = data.filter((_, i) => i !== index)
+    onUpdate(newData, false)
+  }
+
+  const addRow = () => {
+    onUpdate([...data, { img: '', link: 'https://codecanyon.net/item/active-ecommerce-cms/23471405' }], false)
+  }
+
+  return (
+    <div className="bg-white p-3 md:p-8">
+      <div className="w-full">
+        <div className="flex gap-2 mb-8 text-[11px]">
+          <div className="shrink-0 mt-[1px]"><InfoSvg /></div>
+          <div className="text-[#9da3ae]">
+            <div className="mb-[6px]">Minimum dimensions required: 554px width X 516px height.</div>
+            <div>We have limited banner height to maintain UI. We had to crop from both left &amp; right side in view for different devices to make it responsive. Before designing banner keep these points in mind.</div>
+          </div>
+        </div>
+
+        <div>
+          {data.map((row, idx) => (
+            <SliderRow
+              key={idx}
+              imgUrl={row.img}
+              linkUrl={row.link}
+              uploading={uploading[idx]}
+              onImgChange={e => e.target.files[0] && uploadImg(e.target.files[0], idx)}
+              onLinkChange={e => updateLink(idx, e.target.value)}
+              onRemove={() => removeRow(idx)}
+            />
+          ))}
+        </div>
+
+        <AddNewBtn onClick={addRow} />
+      </div>
+      <SaveBtn saving={saving} onClick={() => onUpdate(data, true)} />
+    </div>
+  )
+}
+
+function FlashSaleTab({ selectedDealId, flashDeals, onSelect, saving }) {
+  return (
+    <div className="bg-white p-3 md:p-8">
+      <div className="w-full">
+        <div className="mb-4">
+          <label className="block text-[13px] font-medium text-[#232734] mb-[6px]">
+            Select Flash Sale
+          </label>
+          <div className="relative">
+            <select
+              className="w-full px-3 py-[6px] text-[12px] text-[#575b6a]"
+              style={{ 
+                border: '1px solid #e4e5eb', 
+                borderRadius: 4,
+                background: '#fff',
+                cursor: 'pointer'
+              }}
+              value={selectedDealId ?? ''}
+              onChange={(e) => onSelect(e.target.value === '' ? null : Number(e.target.value), false)}
+            >
+              <option value="">Select Flash Sale</option>
+              {flashDeals.map(deal => (
+                <option key={deal.id} value={deal.id}>
+                  Deal #{deal.id} — ends {new Date(deal.end).toLocaleString()} ({deal.discountPercent}% off)
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="text-[11px] text-[#9da3ae] mt-1">
+            Choose a flash sale to display on the homepage.
+          </div>
+          {selectedDealId !== null && (() => {
+            const deal = flashDeals.find(d => d.id === selectedDealId)
+            if (!deal) return null
+            return (
+              <div className="mt-3 p-3 bg-blue-50 border border-blue-100 rounded-lg">
+                <p className="text-xs font-semibold text-blue-700">Selected Deal Preview</p>
+                <div className="flex items-center gap-3 mt-2">
+                  {deal.img ? (
+                    <img src={deal.img} alt={`Deal #${deal.id}`} className="w-24 h-16 object-cover rounded-lg" onError={e => { e.target.src = PH }} />
+                  ) : (
+                    <div className="w-24 h-16 bg-gray-100 rounded-lg flex items-center justify-center"><span className="text-xs text-gray-400">No image</span></div>
+                  )}
+                  <div className="text-xs text-gray-600">
+                    <p><span className="font-medium">Ends:</span> {new Date(deal.end).toLocaleString()}</p>
+                    <p><span className="font-medium">Discount:</span> {deal.discountPercent}%</p>
+                  </div>
+                </div>
+              </div>
+            )
+          })()}
+        </div>
+      </div>
+      <SaveBtn saving={saving} onClick={() => onSelect(selectedDealId, true)} />
+    </div>
+  )
+}
+
+function Banner1Tab({ data, onUpdate, saving }) {
+  const [uploading, setUploading] = useState({})
+
+  const uploadImg = async (file, index) => {
+    setUploading(p => ({ ...p, [index]: true }))
+    const fd = new FormData()
+    fd.append('image', file)
+    try {
+      const res = await fetch(`${API_URL}/upload`, { method: 'POST', body: fd })
+      if (!res.ok) throw new Error()
+      const { url } = await res.json()
+      const newData = [...data]
+      newData[index] = { ...newData[index], img: url }
+      onUpdate(newData, false)
+    } catch {
+      alert('Image upload failed')
+    } finally {
+      setUploading(p => ({ ...p, [index]: false }))
+    }
+  }
+
+  const updateLink = (index, link) => {
+    const newData = [...data]
+    newData[index] = { ...newData[index], link }
+    onUpdate(newData, false)
+  }
+
+  const removeRow = (index) => {
+    const newData = data.filter((_, i) => i !== index)
+    onUpdate(newData, false)
+  }
+
+  const addRow = () => {
+    if (data.length >= 3) return
+    onUpdate([...data, { img: '', link: 'https://demo.activeitzone.com/ecommerce/flash-deals' }], false)
+  }
+
+  return (
+    <div className="bg-white p-3 md:p-8">
+      <div className="w-full">
+        <label className="text-[13px] font-medium text-[#232734] mb-0 block">Banner &amp; Links (Max 3)</label>
+        <div className="text-[12px] text-[#9da3ae] mb-3">Minimum dimensions required: 436px width X 240px height.</div>
+        {data.map((row, idx) => (
+          <SliderRow
+            key={idx}
+            imgUrl={row.img}
+            linkUrl={row.link}
+            uploading={uploading[idx]}
+            onImgChange={e => e.target.files[0] && uploadImg(e.target.files[0], idx)}
+            onLinkChange={e => updateLink(idx, e.target.value)}
+            onRemove={() => removeRow(idx)}
+          />
+        ))}
+        {data.length < 3 && <AddNewBtn onClick={addRow} />}
+      </div>
+      <SaveBtn saving={saving} onClick={() => onUpdate(data, true)} />
+    </div>
+  )
+}
+
+function Banner2Tab({ data, onUpdate, saving }) {
+  const [uploading, setUploading] = useState({ img: {}, imgSmall: {} })
+
+  const uploadImg = async (file, index, type) => {
+    setUploading(p => ({ ...p, [type]: { ...p[type], [index]: true } }))
+    const fd = new FormData()
+    fd.append('image', file)
+    try {
+      const res = await fetch(`${API_URL}/upload`, { method: 'POST', body: fd })
+      if (!res.ok) throw new Error()
+      const { url } = await res.json()
+      const newData = [...data]
+      newData[index] = { ...newData[index], [type === 'img' ? 'img' : 'imgSmall']: url }
+      onUpdate(newData, false)
+    } catch {
+      alert('Image upload failed')
+    } finally {
+      setUploading(p => ({ ...p, [type]: { ...p[type], [index]: false } }))
+    }
+  }
+
+  const updateLink = (index, link) => {
+    const newData = [...data]
+    newData[index] = { ...newData[index], link }
+    onUpdate(newData, false)
+  }
+
+  const removeImg = (index, type) => {
+    const newData = [...data]
+    newData[index] = { ...newData[index], [type === 'img' ? 'img' : 'imgSmall']: '' }
+    onUpdate(newData, false)
+  }
+
+  const removeRow = (index) => {
+    const newData = data.filter((_, i) => i !== index)
+    onUpdate(newData, false)
+  }
+
+  const addRow = () => {
+    onUpdate([...data, { img: '', imgSmall: '', link: '' }], false)
+  }
+
+  return (
+    <div className="bg-white p-3 md:p-8">
+      <div className="w-full">
+        <label className="text-[13px] font-medium text-[#232734] mb-0 block">Banner &amp; Links (Max 3)</label>
+        <div className="text-[12px] text-[#9da3ae]">Minimum dimensions required For Large Screen: 1370px width X 420px height (If use a single banner).</div>
+        <div className="text-[12px] text-[#9da3ae] mb-3">Minimum dimensions required For Small Screen: 436px width X 443px height. (If use a single banner).</div>
+        {data.map((row, idx) => (
+          <Banner2Row
+            key={idx}
+            imgUrl={row.img}
+            imgSmallUrl={row.imgSmall}
+            linkUrl={row.link}
+            uploadingImg={uploading.img[idx]}
+            uploadingImgSmall={uploading.imgSmall[idx]}
+            onImgChange={(e, isRemove) => isRemove ? removeImg(idx, 'img') : e.target.files[0] && uploadImg(e.target.files[0], idx, 'img')}
+            onImgSmallChange={(e, isRemove) => isRemove ? removeImg(idx, 'imgSmall') : e.target.files[0] && uploadImg(e.target.files[0], idx, 'imgSmall')}
+            onLinkChange={e => updateLink(idx, e.target.value)}
+            onRemove={() => removeRow(idx)}
+          />
+        ))}
+        <AddNewBtn onClick={addRow} />
+      </div>
+      <SaveBtn saving={saving} onClick={() => onUpdate(data, true)} />
+    </div>
+  )
+}
+
+function AuctionTab({ selectedIds, products, onUpdate, saving }) {
+  const selectedProducts = selectedIds.map(id => products.find(p => p._id === id)).filter(p => p)
+
+  const addProduct = (productId) => {
+    if (!selectedIds.includes(productId)) {
+      onUpdate([...selectedIds, productId], false)
+    }
+  }
+
+  const removeProduct = (productId) => {
+    onUpdate(selectedIds.filter(id => id !== productId), false)
+  }
+
+  return (
+    <div className="bg-white p-3 md:p-8">
+      <div className="w-full">
+        <label className="text-[13px] font-medium text-[#232734] mb-2 block">Select Auction Products</label>
+        
+        {selectedProducts.map(product => (
+          <ProductSelectorRow key={product._id} product={product} onRemove={() => removeProduct(product._id)} />
+        ))}
+
+        <ProductAddDropdown
+          products={products}
+          selectedIds={selectedIds}
+          onAdd={addProduct}
+          placeholder="Add Auction Product"
+        />
+      </div>
+      <SaveBtn saving={saving} onClick={() => onUpdate(selectedIds, true)} />
+    </div>
+  )
+}
+
+function ClassifiedsTab({ selectedIds, products, onUpdate, saving }) {
+  const selectedProducts = selectedIds.map(id => products.find(p => p._id === id)).filter(p => p)
+
+  const addProduct = (productId) => {
+    if (!selectedIds.includes(productId)) {
+      onUpdate([...selectedIds, productId], false)
+    }
+  }
+
+  const removeProduct = (productId) => {
+    onUpdate(selectedIds.filter(id => id !== productId), false)
+  }
+
+  return (
+    <div className="bg-white p-3 md:p-8">
+      <div className="w-full">
+        <label className="text-[13px] font-medium text-[#232734] mb-2 block">Select Classifieds</label>
+        
+        {selectedProducts.map(product => (
+          <ProductSelectorRow key={product._id} product={product} onRemove={() => removeProduct(product._id)} />
+        ))}
+
+        <ProductAddDropdown
+          products={products}
+          selectedIds={selectedIds}
+          onAdd={addProduct}
+          placeholder="Add Classified Product"
+        />
+      </div>
+      <SaveBtn saving={saving} onClick={() => onUpdate(selectedIds, true)} />
+    </div>
+  )
+}
+
+function NewestPreorderTab({ selectedIds, products, onUpdate, saving }) {
+  const selectedProducts = selectedIds.map(id => products.find(p => p._id === id)).filter(p => p)
+
+  const addProduct = (productId) => {
+    if (!selectedIds.includes(productId)) {
+      onUpdate([...selectedIds, productId], false)
+    }
+  }
+
+  const removeProduct = (productId) => {
+    onUpdate(selectedIds.filter(id => id !== productId), false)
+  }
+
+  return (
+    <div className="bg-white p-3 md:p-8">
+      <div className="w-full">
+        <label className="text-[13px] font-medium text-[#232734] mb-2 block">Select Newest Preorder Products</label>
+        
+        {selectedProducts.map(product => (
+          <ProductSelectorRow key={product._id} product={product} onRemove={() => removeProduct(product._id)} />
+        ))}
+
+        <ProductAddDropdown
+          products={products}
+          selectedIds={selectedIds}
+          onAdd={addProduct}
+          placeholder="Add Preorder Product"
+        />
+      </div>
+      <SaveBtn saving={saving} onClick={() => onUpdate(selectedIds, true)} />
+    </div>
+  )
+}
+
+function AllProductsTab({ selectedIds, products, onUpdate, saving }) {
+  const [search, setSearch] = useState('')
+  const [maxItems, setMaxItems] = useState(24)
+
+  const filteredProducts = products.filter(p =>
+    (!search || p.title?.toLowerCase().includes(search.toLowerCase()))
+  )
+
+  const toggleProduct = (productId) => {
+    if (selectedIds.includes(productId)) {
+      onUpdate(selectedIds.filter(id => id !== productId), false)
+    } else {
+      if (selectedIds.length >= maxItems) {
+        alert(`Maximum ${maxItems} products allowed`)
+        return
+      }
+      onUpdate([...selectedIds, productId], false)
+    }
+  }
+
+  const isSelected = (productId) => selectedIds.includes(productId)
+
+  return (
+    <div className="bg-white p-3 md:p-8">
+      <div className="w-full">
+        <div className="flex items-center justify-between mb-4">
+          <label className="text-[13px] font-medium text-[#232734]">
+            All Products Grid <span className="text-gray-400">({selectedIds.length} / {maxItems} selected)</span>
+          </label>
+          <div>
+            <label className="text-[12px] text-gray-500 mr-2">Max items:</label>
+            <select
+              value={maxItems}
+              onChange={(e) => setMaxItems(Number(e.target.value))}
+              className="px-2 py-1 text-xs border border-gray-200 rounded"
+            >
+              <option value={12}>12</option>
+              <option value={24}>24</option>
+              <option value={36}>36</option>
+              <option value={48}>48</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="relative mb-4">
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search products by title..."
+            className="w-full px-3 py-[6px] text-[12px] text-[#575b6a]"
+            style={{ border: '1px solid #e4e5eb', borderRadius: 4 }}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 max-h-96 overflow-y-auto p-1">
+          {filteredProducts.length === 0 ? (
+            <div className="col-span-full text-center text-gray-400 py-8">No products found</div>
+          ) : (
+            filteredProducts.map(product => (
+              <div
+                key={product._id}
+                className={`p-2 rounded-lg border cursor-pointer transition-all ${isSelected(product._id) ? 'border-[#19c553] bg-green-50' : 'border-gray-200 hover:border-gray-300'}`}
+                onClick={() => toggleProduct(product._id)}
+              >
+                <div className="flex gap-2">
+                  <img src={product.image || PH} alt={product.title} className="w-12 h-12 object-cover rounded" onError={e => { e.target.src = PH }} />
+                  <div className="flex-1 min-w-0">
+                    <div className="text-xs font-medium truncate">{product.title}</div>
+                    <div className="text-[11px] text-gray-500">${typeof product.price === 'number' ? product.price.toFixed(2) : product.price}</div>
+                    {product.category && <div className="text-[10px] text-gray-400 truncate">{product.category}</div>}
+                  </div>
+                  {isSelected(product._id) && (
+                    <div className="text-[#19c553]">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                      </svg>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+      <SaveBtn saving={saving} onClick={() => onUpdate(selectedIds, true)} />
+    </div>
+  )
+}
