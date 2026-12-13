@@ -761,3 +761,749 @@ function AllProductsTab({ selectedIds, products, onUpdate, saving }) {
     </div>
   )
 }
+
+
+function FlashDeal2Tab({ saving, onSave }) {
+  const [data, setData]               = useState(null)
+  const [tabLoading, setTabLoading]   = useState(true)
+  const [allProducts, setAllProducts] = useState([])
+
+  /* deal modal */
+  const [showDealModal, setShowDealModal]     = useState(false)
+  const [editingDeal, setEditingDeal]         = useState(null)
+  const [dealForm, setDealForm]               = useState({ img: '', end: '', discountPercent: 0 })
+  const [dealImgUploading, setDealImgUploading] = useState(false)
+  const [savingDeal, setSavingDeal]           = useState(false)
+
+  /* product panels */
+  const [openDealId, setOpenDealId]           = useState(null)
+  const [selectedIds, setSelectedIds]         = useState({})
+  const [productSearch, setProductSearch]     = useState({})
+  const [toggling, setToggling]               = useState(null)
+  const [savingProducts, setSavingProducts]   = useState({})
+
+  /* banner */
+  const [bannerImg, setBannerImg]             = useState('')
+  const [bannerUploading, setBannerUploading] = useState(false)
+  const [savingBanner, setSavingBanner]       = useState(false)
+
+  const fetchData = async () => {
+    try {
+      setTabLoading(true)
+      const [saleRes, prodRes] = await Promise.all([
+        fetch(`${API_URL}/flash-sale`),
+        fetch(`${API_URL}/products?limit=500`),
+      ])
+      const saleJson = await saleRes.json()
+      const prodJson = await prodRes.json()
+      setData(saleJson)
+      setBannerImg(saleJson.bannerImage || '')
+      setAllProducts(Array.isArray(prodJson) ? prodJson : prodJson.products || [])
+      const ids = {}
+      for (const deal of saleJson.deals || []) {
+        ids[deal.id] = (deal.products || []).map(p => p.productId)
+      }
+      setSelectedIds(ids)
+    } catch (err) { console.error(err) }
+    finally { setTabLoading(false) }
+  }
+
+  useEffect(() => { fetchData() }, [])
+
+  const uploadImage = async (file) => {
+    const fd = new FormData()
+    fd.append('image', file)
+    const res = await fetch(`${API_URL}/upload`, { method: 'POST', body: fd })
+    if (!res.ok) throw new Error('Upload failed')
+    return (await res.json()).url
+  }
+
+  const handleBannerUpload = async (e) => {
+    const file = e.target.files[0]; if (!file) return
+    setBannerUploading(true)
+    try { const url = await uploadImage(file); setBannerImg(url) }
+    catch { alert('Upload failed') }
+    finally { setBannerUploading(false) }
+  }
+
+  const saveBannerFn = async () => {
+    setSavingBanner(true)
+    try {
+      const res = await fetch(`${API_URL}/flash-sale/banner`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bannerImage: bannerImg }),
+      })
+      if (!res.ok) throw new Error()
+      alert('Banner updated!')
+      fetchData()
+    } catch { alert('Failed to save banner') }
+    finally { setSavingBanner(false) }
+  }
+
+  const openCreate = () => {
+    setEditingDeal(null)
+    setDealForm({ img: '', end: '', discountPercent: 0 })
+    setShowDealModal(true)
+  }
+
+  const openEdit = (deal) => {
+    setEditingDeal(deal)
+    const normalizeEnd = (s) => s ? s.replace(' ', 'T').replace(/\//g, '-') : ''
+    setDealForm({ img: deal.img, end: normalizeEnd(deal.end), discountPercent: deal.discountPercent || 0 })
+    setShowDealModal(true)
+  }
+
+  const handleDealImageUpload = async (e) => {
+    const file = e.target.files[0]; if (!file) return
+    setDealImgUploading(true)
+    try { const url = await uploadImage(file); setDealForm(prev => ({ ...prev, img: url })) }
+    catch { alert('Upload failed') }
+    finally { setDealImgUploading(false) }
+  }
+
+  const saveDeal = async () => {
+    if (!dealForm.img || !dealForm.end) { alert('Image and End Date/Time are required'); return }
+    setSavingDeal(true)
+    try {
+      const body   = { img: dealForm.img, end: dealForm.end, discountPercent: Number(dealForm.discountPercent) || 0 }
+      const url    = editingDeal ? `${API_URL}/flash-sale/deals/${editingDeal.id}` : `${API_URL}/flash-sale/deals`
+      const method = editingDeal ? 'PUT' : 'POST'
+      const res    = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      if (!res.ok) throw new Error()
+      alert(editingDeal ? 'Deal updated!' : 'Deal added!')
+      setShowDealModal(false)
+      fetchData()
+    } catch { alert('Failed to save deal') }
+    finally { setSavingDeal(false) }
+  }
+
+  const deleteDeal = async (deal) => {
+    if (!window.confirm(`Delete Deal #${deal.id}?`)) return
+    try {
+      const res = await fetch(`${API_URL}/flash-sale/deals/${deal.id}`, { method: 'DELETE' })
+      if (!res.ok) throw new Error()
+      if (openDealId === deal.id) setOpenDealId(null)
+      fetchData()
+    } catch { alert('Failed to delete deal') }
+  }
+
+  const toggleProduct = async (dealId, productId) => {
+    const cur    = selectedIds[dealId] || []
+    const inDeal = cur.includes(productId)
+    const key    = `${dealId}-${productId}`
+    setSelectedIds(prev => ({
+      ...prev,
+      [dealId]: inDeal ? prev[dealId].filter(id => id !== productId) : [...(prev[dealId] || []), productId],
+    }))
+    setToggling(key)
+    try {
+      let res
+      if (inDeal) {
+        res = await fetch(`${API_URL}/flash-sale/deals/${dealId}/products/${productId}`, { method: 'DELETE' })
+      } else {
+        res = await fetch(`${API_URL}/flash-sale/deals/${dealId}/products`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ productId }),
+        })
+        if (res.status === 409) return
+      }
+      if (!res.ok) throw new Error()
+    } catch {
+      setSelectedIds(prev => ({
+        ...prev,
+        [dealId]: inDeal ? [...(prev[dealId] || []), productId] : (prev[dealId] || []).filter(id => id !== productId),
+      }))
+      alert('Failed to update product')
+    } finally { setToggling(null) }
+  }
+
+  const saveAllProductsFn = async (dealId) => {
+    const ids = selectedIds[dealId] || []
+    setSavingProducts(prev => ({ ...prev, [dealId]: true }))
+    try {
+      const res      = await fetch(`${API_URL}/flash-sale/deals/${dealId}/products`)
+      const json     = await res.json()
+      const existing = (json.products || []).map(p => String(p._id))
+      for (const id of ids) {
+        if (!existing.includes(id)) {
+          await fetch(`${API_URL}/flash-sale/deals/${dealId}/products`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ productId: id }),
+          })
+        }
+      }
+      for (const id of existing) {
+        if (!ids.includes(id)) {
+          await fetch(`${API_URL}/flash-sale/deals/${dealId}/products/${id}`, { method: 'DELETE' })
+        }
+      }
+      alert('Products saved!')
+      fetchData()
+    } catch { alert('Failed to save products') }
+    finally { setSavingProducts(prev => ({ ...prev, [dealId]: false })) }
+  }
+
+  const getProductLists = (dealId) => {
+    const sel  = selectedIds[dealId] || []
+    const term = (productSearch[dealId] || '').toLowerCase()
+    const filter = p => !term || p.title?.toLowerCase().includes(term) || p.category?.toLowerCase().includes(term) || p.brand?.toLowerCase().includes(term)
+    const selected   = sel.map(id => allProducts.find(p => String(p._id) === id)).filter(p => p && filter(p))
+    const unselected = allProducts.filter(p => !sel.includes(String(p._id)) && filter(p))
+    return { selected, unselected }
+  }
+
+  if (tabLoading) return <div className="bg-white p-3 md:p-8 text-sm text-gray-400 flex items-center gap-2"><Spin /> Loading…</div>
+
+  const deals = data?.deals || []
+
+  return (
+    <div className="bg-white p-3 md:p-8">
+
+      {/* Banner Section */}
+      <div className="mb-6">
+        <label className="block text-[13px] font-medium text-[#232734] mb-2">Hero Banner Image</label>
+        <div className="p-3 mb-3" style={{ border: '1px dashed #e4e5eb' }}>
+          <div className="flex flex-wrap gap-[5px]">
+            <div className="flex-[0_0_auto] w-full md:w-[41.6667%]">
+              <ImgUpload
+                value={bannerImg}
+                uploading={bannerUploading}
+                onFileChange={handleBannerUpload}
+                onRemove={() => setBannerImg('')}
+              />
+            </div>
+            <div className="shrink-0 flex items-end pb-[2px]">
+              <button
+                type="button"
+                onClick={saveBannerFn}
+                disabled={savingBanner}
+                className="text-white text-[13px] font-semibold px-4 py-[6px] rounded-[4px] disabled:opacity-60"
+                style={{ background: '#19c553' }}
+              >
+                {savingBanner ? <><Spin /> Saving…</> : 'Save Banner'}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Deals Header */}
+      <div className="flex items-center justify-between mb-4">
+        <label className="text-[13px] font-medium text-[#232734]">
+          Flash Deals <span className="text-[#9da3ae] font-normal">({deals.length} / 5)</span>
+        </label>
+        <button
+          type="button"
+          onClick={openCreate}
+          disabled={deals.length >= 5}
+          className="flex items-center gap-2 py-[6px] px-4 text-[13px] text-white rounded-[4px] disabled:opacity-50 disabled:cursor-not-allowed"
+          style={{ background: '#009ef7' }}
+        >
+          <PlusCircleSvg />
+          Add New Deal
+        </button>
+      </div>
+
+      {/* Deals List */}
+      <div className="space-y-3">
+        {!deals.length ? (
+          <div className="text-center py-10 text-[13px] text-[#9da3ae]" style={{ border: '1px dashed #e4e5eb' }}>
+            No deals yet. Click "Add New Deal" to create your first flash deal.
+          </div>
+        ) : (
+          deals.map((deal, idx) => {
+            const isOpen   = openDealId === deal.id
+            const discount = deal.discountPercent || 0
+            const sel      = selectedIds[deal.id] || []
+            const { selected, unselected } = getProductLists(deal.id)
+
+            return (
+              <div key={deal.id} style={{ border: '1px solid #e4e5eb', borderRadius: 4 }}>
+
+                {/* Deal header row */}
+                <div className="flex items-center gap-3 p-3">
+                  <div className="shrink-0 w-20 h-14 rounded overflow-hidden bg-gray-50" style={{ border: '1px solid #e4e5eb' }}>
+                    <img src={deal.img} alt={`Deal ${deal.id}`} className="w-full h-full object-cover" onError={e => { e.target.src = PH }} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-[13px] font-medium text-[#232734]">Deal #{deal.id} {discount > 0 && <span className="text-[11px] text-[#f1416c] font-semibold ml-1">{discount}% OFF</span>}</div>
+                    <div className="text-[11px] text-[#9da3ae] mt-0.5">{deal.end}</div>
+                    <div className="text-[11px] text-[#9da3ae]">{sel.length} product{sel.length !== 1 ? 's' : ''}</div>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => { setOpenDealId(prev => prev === deal.id ? null : deal.id); setProductSearch(prev => ({ ...prev, [deal.id]: '' })) }}
+                      className="px-3 py-[5px] text-[12px] rounded-[4px]"
+                      style={{ background: isOpen ? '#e8f4fe' : '#f1f1f4', color: isOpen ? '#009ef7' : '#575b6a', border: 'none', cursor: 'pointer' }}
+                    >
+                      {isOpen ? 'Hide' : 'Products'}
+                    </button>
+                    <button type="button" onClick={() => openEdit(deal)} className="px-2 py-[5px] text-[12px] rounded-[4px]" style={{ background: '#f1f1f4', border: 'none', cursor: 'pointer', color: '#009ef7' }}>Edit</button>
+                    <button type="button" onClick={() => deleteDeal(deal)} className="w-[28px] h-[28px] rounded-full flex items-center justify-center" style={{ background: '#fff4f8', border: 'none', cursor: 'pointer' }}><TimesSvg /></button>
+                  </div>
+                </div>
+
+                {/* Product Panel */}
+                {isOpen && (
+                  <div className="p-3" style={{ borderTop: '1px solid #e4e5eb', background: '#fafafa' }}>
+
+                    {/* Search */}
+                    <div className="mb-3">
+                      <input
+                        type="text"
+                        value={productSearch[deal.id] || ''}
+                        onChange={e => setProductSearch(prev => ({ ...prev, [deal.id]: e.target.value }))}
+                        placeholder="Search by title, category or brand…"
+                        className="w-full px-3 py-[6px] text-[12px] text-[#575b6a]"
+                        style={{ border: '1px solid #e4e5eb', borderRadius: 4, background: '#fff' }}
+                      />
+                    </div>
+
+                    {/* Selected */}
+                    {selected.length > 0 && (
+                      <div className="mb-2" style={{ border: '1px solid #d1e9ff', borderRadius: 4, overflow: 'hidden' }}>
+                        <div className="px-3 py-[5px] text-[11px] font-semibold text-[#009ef7]" style={{ background: '#e8f4fe' }}>
+                          ✓ Selected ({selected.length}){discount > 0 && <span className="ml-2 text-[#f1416c]">— {discount}% off</span>}
+                        </div>
+                        <div>
+                          {selected.map(product => {
+                            const pid        = String(product._id)
+                            const isToggling = toggling === `${deal.id}-${pid}`
+                            const discPrice  = discount > 0 ? (product.price * (1 - discount / 100)).toFixed(2) : null
+                            return (
+                              <label key={pid} className="flex items-center gap-3 px-3 py-2 cursor-pointer" style={{ background: '#f0f9ff', borderBottom: '1px solid #e4e5eb' }}>
+                                <input type="checkbox" checked={true} onChange={() => toggleProduct(deal.id, pid)} disabled={isToggling} className="w-4 h-4 shrink-0" style={{ accentColor: '#009ef7' }} />
+                                <img src={product.image || PH} alt={product.title} className="w-9 h-9 object-cover rounded shrink-0" style={{ border: '1px solid #e4e5eb' }} onError={e => { e.target.src = PH }} />
+                                <div className="min-w-0 flex-1">
+                                  <p className="text-[12px] font-medium text-[#232734] truncate">{product.title}</p>
+                                  <p className="text-[11px] text-[#9da3ae] truncate">
+                                    {product.category} ·{' '}
+                                    {discPrice ? <><span className="text-[#009ef7] font-semibold">${discPrice}</span>{' '}<span style={{ textDecoration: 'line-through' }}>${product.price?.toFixed(2)}</span></> : `$${product.price?.toFixed(2)}`}
+                                  </p>
+                                </div>
+                                {isToggling ? <Spin /> : <span className="text-[10px] text-[#009ef7] px-1.5 py-0.5 rounded shrink-0" style={{ background: '#e8f4fe' }}>#{sel.indexOf(pid) + 1}</span>}
+                              </label>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Unselected */}
+                    <div className="mb-3" style={{ border: '1px solid #e4e5eb', borderRadius: 4, overflow: 'hidden' }}>
+                      <div className="px-3 py-[5px] text-[11px] font-semibold text-[#575b6a]" style={{ background: '#f1f1f4' }}>
+                        {productSearch[deal.id] ? `Results for "${productSearch[deal.id]}"` : 'All products'}
+                      </div>
+                      <div style={{ maxHeight: 260, overflowY: 'auto' }}>
+                        {unselected.length === 0 ? (
+                          <p className="text-center text-[12px] text-[#9da3ae] py-6">
+                            {productSearch[deal.id] ? 'No matching products' : 'All products are selected'}
+                          </p>
+                        ) : (
+                          unselected.map(product => {
+                            const pid        = String(product._id)
+                            const isToggling = toggling === `${deal.id}-${pid}`
+                            return (
+                              <label key={pid} className="flex items-center gap-3 px-3 py-2 cursor-pointer" style={{ borderBottom: '1px solid #f1f1f4', background: '#fff' }}>
+                                <input type="checkbox" checked={false} onChange={() => toggleProduct(deal.id, pid)} disabled={isToggling} className="w-4 h-4 shrink-0" style={{ accentColor: '#009ef7' }} />
+                                <img src={product.image || PH} alt={product.title} className="w-9 h-9 object-cover rounded shrink-0" style={{ border: '1px solid #e4e5eb' }} onError={e => { e.target.src = PH }} />
+                                <div className="min-w-0 flex-1">
+                                  <p className="text-[12px] font-medium text-[#232734] truncate">{product.title}</p>
+                                  <p className="text-[11px] text-[#9da3ae] truncate">{product.category} · ${typeof product.price === 'number' ? product.price.toFixed(2) : product.price}</p>
+                                </div>
+                                {isToggling && <Spin />}
+                              </label>
+                            )
+                          })
+                        )}
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => saveAllProductsFn(deal.id)}
+                      disabled={savingProducts[deal.id]}
+                      className="text-white text-[13px] font-semibold px-4 py-[6px] rounded-[4px] disabled:opacity-60"
+                      style={{ background: '#19c553' }}
+                    >
+                      {savingProducts[deal.id] ? <><Spin /> Saving…</> : 'Save Products'}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )
+          })
+        )}
+      </div>
+
+      {/* Add / Edit Deal Modal */}
+      {showDealModal && (
+        <div className="fixed inset-0 z-50 overflow-y-auto">
+          <div className="flex items-center justify-center min-h-screen px-4">
+            <div className="fixed inset-0" style={{ background: 'rgba(0,0,0,0.5)' }} onClick={() => setShowDealModal(false)} />
+            <div className="relative bg-white rounded-[8px] shadow-xl max-w-lg w-full" style={{ border: '1px solid #e4e5eb' }}>
+              <div className="flex items-center justify-between px-6 py-4" style={{ borderBottom: '1px solid #e4e5eb' }}>
+                <h2 className="text-[16px] font-semibold text-[#232734]">{editingDeal ? `Edit Deal #${editingDeal.id}` : 'Add New Deal'}</h2>
+                <button type="button" onClick={() => setShowDealModal(false)} className="w-[28px] h-[28px] rounded-full flex items-center justify-center" style={{ background: '#fff4f8' }}><TimesSvg /></button>
+              </div>
+              <div className="p-6 space-y-4">
+                {/* Image */}
+                <div>
+                  <label className="block text-[13px] font-medium text-[#232734] mb-[6px]">Deal Banner Image <span className="text-[#f1416c]">*</span></label>
+                  <ImgUpload value={dealForm.img} uploading={dealImgUploading} onFileChange={handleDealImageUpload} onRemove={() => setDealForm(prev => ({ ...prev, img: '' }))} />
+                </div>
+                {/* End Date */}
+                <div>
+                  <label className="block text-[13px] font-medium text-[#232734] mb-[6px]">Countdown End Date & Time <span className="text-[#f1416c]">*</span></label>
+                  <input
+                    type="datetime-local"
+                    value={dealForm.end ? dealForm.end.slice(0, 16) : ''}
+                    onChange={e => { const v = e.target.value; setDealForm(prev => ({ ...prev, end: v ? v + ':00' : '' })) }}
+                    min={new Date().toISOString().slice(0, 16)}
+                    className="w-full px-3 py-[6px] text-[12px] text-[#575b6a]"
+                    style={{ border: '1px solid #e4e5eb', borderRadius: 4 }}
+                  />
+                  {dealForm.end && <p className="text-[11px] text-[#19c553] mt-1">Set to: {new Date(dealForm.end).toLocaleString()}</p>}
+                </div>
+                {/* Discount */}
+                <div>
+                  <label className="block text-[13px] font-medium text-[#232734] mb-[6px]">Discount Percentage (0–100)</label>
+                  <div className="flex items-center gap-2">
+                    <input type="number" min="0" max="100" value={dealForm.discountPercent}
+                      onChange={e => setDealForm(prev => ({ ...prev, discountPercent: Math.min(100, Math.max(0, Number(e.target.value))) }))}
+                      className="w-28 px-3 py-[6px] text-[12px] text-[#575b6a]"
+                      style={{ border: '1px solid #e4e5eb', borderRadius: 4 }}
+                      placeholder="0" />
+                    <span className="text-[#575b6a] text-[13px] font-semibold">%</span>
+                    {dealForm.discountPercent > 0 && <span className="text-[11px] text-[#f1416c] font-semibold px-2 py-0.5 rounded" style={{ background: '#fff5f8' }}>{dealForm.discountPercent}% off all products</span>}
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center justify-end gap-3 px-6 py-4" style={{ borderTop: '1px solid #e4e5eb' }}>
+                <button type="button" onClick={() => setShowDealModal(false)} className="px-4 py-[6px] text-[13px] text-[#575b6a] rounded-[4px]" style={{ background: '#f1f1f4', border: 'none', cursor: 'pointer' }}>Cancel</button>
+                <button type="button" onClick={saveDeal} disabled={savingDeal} className="px-4 py-[6px] text-[13px] font-semibold text-white rounded-[4px] disabled:opacity-60" style={{ background: '#009ef7', border: 'none', cursor: 'pointer' }}>
+                  {savingDeal ? 'Saving…' : editingDeal ? 'Update Deal' : 'Add Deal'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// Main Page 
+export default function HomeSettings_Admin() {
+  const [activeTab, setActiveTab] = useState('home_slider')
+  const [activeLang, setActiveLang] = useState('en')
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState({})
+
+  // Data states
+  const [heroBanners, setHeroBanners] = useState([])
+  const [flashDealId, setFlashDealId] = useState(null)
+  const [flashDeals, setFlashDeals] = useState([])
+  const [promotionBanners, setPromotionBanners] = useState([])
+  const [banner2Data, setBanner2Data] = useState([])
+  const [auctionProducts, setAuctionProducts] = useState([])
+  const [classifiedProducts, setClassifiedProducts] = useState([])
+  const [preorderProducts, setPreorderProducts] = useState([])
+  const [allProductsGrid, setAllProductsGrid] = useState([])
+  const [allProducts, setAllProducts] = useState([])
+
+  const fetchHome = async () => {
+    try {
+      const res = await fetch(`${API_URL}/home`)
+      const json = await res.json()
+      setHeroBanners(json.heroBanners?.map(url => ({ img: url, link: '' })) || [])
+      setPromotionBanners(json.promotionBanners?.map(b => ({ img: b.img, link: b.alt || '' })) || [])
+      setAuctionProducts(json.auctionProducts?.map(p => p._id) || [])
+      setClassifiedProducts(json.classifiedAds?.map(p => p._id) || [])
+      setPreorderProducts(json.preOrderProducts?.map(p => p._id) || [])
+      setAllProductsGrid(json.allProducts?.map(p => p._id) || [])
+      
+      if (json.shopsLongBanner) {
+        setBanner2Data([{ img: json.shopsLongBanner, imgSmall: '', link: '/categories' }])
+      } else {
+        setBanner2Data([])
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  const fetchFlashDeals = async () => {
+    try {
+      const res = await fetch(`${API_URL}/flash-sale`)
+      const json = await res.json()
+      setFlashDeals(json.deals || [])
+      
+      const homeRes = await fetch(`${API_URL}/home`)
+      const homeJson = await homeRes.json()
+      if (homeJson.flashDealBanner && homeJson.flashDealEnd) {
+        const matched = json.deals?.find(d => d.img === homeJson.flashDealBanner && d.end === homeJson.flashDealEnd)
+        setFlashDealId(matched ? matched.id : null)
+      }
+    } catch (err) { console.error(err) }
+  }
+
+  const fetchProducts = async () => {
+    try {
+      const res = await fetch(`${API_URL}/products?limit=500`)
+      const json = await res.json()
+      setAllProducts(json.products || [])
+    } catch (err) { console.error(err) }
+  }
+
+  useEffect(() => {
+    Promise.all([fetchHome(), fetchFlashDeals(), fetchProducts()]).finally(() => setLoading(false))
+  }, [])
+
+  // Save handlers
+  const saveHeroBanners = async (newData, shouldSave) => {
+    if (!shouldSave) { setHeroBanners(newData); return }
+    setSaving(p => ({ ...p, home_slider: true }))
+    try {
+      const res = await fetch(`${API_URL}/home/hero-banners`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ heroBanners: newData.map(d => d.img) }),
+      })
+      if (!res.ok) throw new Error()
+      alert('Saved!')
+      setHeroBanners(newData)
+    } catch { alert('Save failed') } finally { setSaving(p => ({ ...p, home_slider: false })) }
+  }
+
+  const saveFlashDeal = async (dealId, shouldSave) => {
+    if (!shouldSave) { setFlashDealId(dealId); return }
+    setSaving(p => ({ ...p, flash_sale: true }))
+    try {
+      const deal = flashDeals.find(d => d.id === dealId)
+      const body = { flashDealBanner: deal?.img || '', flashDealEnd: deal?.end || '' }
+      const res = await fetch(`${API_URL}/home/flash-deal-banner`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+      if (!res.ok) throw new Error()
+      alert('Saved!')
+      setFlashDealId(dealId)
+    } catch { alert('Save failed') } finally { setSaving(p => ({ ...p, flash_sale: false })) }
+  }
+
+  const savePromotionBanners = async (newData, shouldSave) => {
+    if (!shouldSave) { setPromotionBanners(newData); return }
+    setSaving(p => ({ ...p, banner_1: true }))
+    try {
+      const banners = newData.map(d => ({ img: d.img, alt: d.link }))
+      const res = await fetch(`${API_URL}/home/promotion-banners`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ promotionBanners: banners }),
+      })
+      if (!res.ok) throw new Error()
+      alert('Saved!')
+      setPromotionBanners(newData)
+    } catch { alert('Save failed') } finally { setSaving(p => ({ ...p, banner_1: false })) }
+  }
+
+  const saveBanner2 = async (newData, shouldSave) => {
+    if (!shouldSave) { setBanner2Data(newData); return }
+    setSaving(p => ({ ...p, banner_2: true }))
+    try {
+      const shopsLongBanner = newData[0]?.img || ''
+      const res = await fetch(`${API_URL}/home/shops-long-banner`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ shopsLongBanner }),
+      })
+      if (!res.ok) throw new Error()
+      alert('Saved!')
+      setBanner2Data(newData)
+    } catch { alert('Save failed') } finally { setSaving(p => ({ ...p, banner_2: false })) }
+  }
+
+  const saveAuction = async (newIds, shouldSave) => {
+    if (!shouldSave) { setAuctionProducts(newIds); return }
+    setSaving(p => ({ ...p, auction: true }))
+    try {
+      const products = newIds.map(id => allProducts.find(p => p._id === id)).filter(p => p)
+      const res = await fetch(`${API_URL}/home`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ auctionProducts: products }),
+      })
+      if (!res.ok) throw new Error()
+      alert('Saved!')
+      setAuctionProducts(newIds)
+    } catch { alert('Save failed') } finally { setSaving(p => ({ ...p, auction: false })) }
+  }
+
+  const saveClassifieds = async (newIds, shouldSave) => {
+    if (!shouldSave) { setClassifiedProducts(newIds); return }
+    setSaving(p => ({ ...p, classifieds: true }))
+    try {
+      const products = newIds.map(id => allProducts.find(p => p._id === id)).filter(p => p)
+      const res = await fetch(`${API_URL}/home`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ classifiedAds: products }),
+      })
+      if (!res.ok) throw new Error()
+      alert('Saved!')
+      setClassifiedProducts(newIds)
+    } catch { alert('Save failed') } finally { setSaving(p => ({ ...p, classifieds: false })) }
+  }
+
+  const savePreorder = async (newIds, shouldSave) => {
+    if (!shouldSave) { setPreorderProducts(newIds); return }
+    setSaving(p => ({ ...p, newestPreorder: true }))
+    try {
+      const products = newIds.map(id => allProducts.find(p => p._id === id)).filter(p => p)
+      const res = await fetch(`${API_URL}/home`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ preOrderProducts: products }),
+      })
+      if (!res.ok) throw new Error()
+      alert('Saved!')
+      setPreorderProducts(newIds)
+    } catch { alert('Save failed') } finally { setSaving(p => ({ ...p, newestPreorder: false })) }
+  }
+
+  const saveAllProducts = async (newIds, shouldSave) => {
+    if (!shouldSave) { setAllProductsGrid(newIds); return }
+    setSaving(p => ({ ...p, all_products: true }))
+    try {
+      const products = newIds.map(id => allProducts.find(p => p._id === id)).filter(p => p)
+      const res = await fetch(`${API_URL}/home`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ allProducts: products }),
+      })
+      if (!res.ok) throw new Error()
+      alert('Saved!')
+      setAllProductsGrid(newIds)
+    } catch { alert('Save failed') } finally { setSaving(p => ({ ...p, all_products: false })) }
+  }
+
+  if (loading) {
+    return (
+      <div className="page-content">
+        <div className="mt-2 pb-2 px-3 text-left border-b" style={{ borderColor: '#e4e5eb' }}>
+          <h1 className="text-[20px] font-semibold text-[#232734] m-0">Homepage Settings (Thecore)</h1>
+        </div>
+        <div className="flex items-center justify-center py-24 text-gray-400 text-sm">Loading...</div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="page-content">
+
+      <div className="mt-2 pb-2 px-3 text-left border-b" style={{ borderColor: '#e4e5eb', paddingLeft: '12px', paddingRight: '32px' }}>
+        <h1 className="text-[20px] font-semibold text-[#232734] m-0">Homepage Settings (Thecore)</h1>
+      </div>
+
+      <div className="flex">
+
+        <div className="shrink-0 px-3 py-2 overflow-y-auto" style={{ width: 200, borderRight: '1px solid #f1f1f4' }}>
+          <ul className="list-none m-0 p-0 flex flex-col">
+            {SIDE_TABS.map(tab => {
+              const isActive = activeTab === tab.id
+              return (
+                <li key={tab.id}>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className="w-full text-left px-3 py-[8px] text-[13px] flex items-center gap-[6px] rounded"
+                    style={{
+                      background: isActive ? '#f1fafd' : 'transparent',
+                      color: isActive ? '#009ef7' : '#575b6a',
+                      border: 'none',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {tab.label}
+                    {tab.badge && (
+                      <span className="text-[10px] font-semibold text-white px-[5px] py-[1px] rounded-full" style={{ background: '#a1a5b3', marginLeft: 2 }}>
+                        {tab.badge}
+                      </span>
+                    )}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+
+        <div className="flex-1 p-3 md:p-8 mb-8 min-w-0">
+
+          <ul className="list-none m-0 p-0 flex border-b mb-0" style={{ borderColor: '#dee2e6' }}>
+            {[
+              { code: 'en', flag: FLAG_EN, label: 'English' },
+              { code: 'bd', flag: FLAG_BD, label: 'Bangla' },
+              { code: 'sa', flag: FLAG_SA, label: 'Arabic' },
+            ].map(lang => {
+              const isActive = activeLang === lang.code
+              return (
+                <li key={lang.code} className="flex-1 text-center">
+                  <button
+                    type="button"
+                    onClick={() => setActiveLang(lang.code)}
+                    className="w-full py-3 text-[13px] text-[#232734] flex items-center justify-center gap-1 border-b-[2px] transition-colors"
+                    style={{
+                      borderBottomColor: isActive ? '#009ef7' : 'transparent',
+                      background: 'transparent',
+                      border: 'none',
+                      borderBottom: `2px solid ${isActive ? '#009ef7' : 'transparent'}`,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <img src={lang.flag} height="11" alt={lang.code} className="mr-1" />
+                    <span>{lang.label}</span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+
+          {activeTab === 'home_slider' && (
+            <HomeSliderTab data={heroBanners} onUpdate={saveHeroBanners} saving={saving.home_slider} />
+          )}
+          {activeTab === 'flash_sale' && (
+            <FlashSaleTab selectedDealId={flashDealId} flashDeals={flashDeals} onSelect={saveFlashDeal} saving={saving.flash_sale} />
+          )}
+          {activeTab === 'banner_1' && (
+            <Banner1Tab data={promotionBanners} onUpdate={savePromotionBanners} saving={saving.banner_1} />
+          )}
+          {activeTab === 'banner_2' && (
+            <Banner2Tab data={banner2Data} onUpdate={saveBanner2} saving={saving.banner_2} />
+          )}
+          {activeTab === 'flash_deal_2' && (
+            <FlashDeal2Tab saving={saving.flash_deal_2} onSave={() => {}} />
+          )}
+          {activeTab === 'auction' && (
+            <AuctionTab selectedIds={auctionProducts} products={allProducts} onUpdate={saveAuction} saving={saving.auction} />
+          )}
+          {activeTab === 'classifieds' && (
+            <ClassifiedsTab selectedIds={classifiedProducts} products={allProducts} onUpdate={saveClassifieds} saving={saving.classifieds} />
+          )}
+          {activeTab === 'newestPreorder' && (
+            <NewestPreorderTab selectedIds={preorderProducts} products={allProducts} onUpdate={savePreorder} saving={saving.newestPreorder} />
+          )}
+          {activeTab === 'all_products' && (
+            <AllProductsTab selectedIds={allProductsGrid} products={allProducts} onUpdate={saveAllProducts} saving={saving.all_products} />
+          )}
+
+        </div>
+      </div>
+    </div>
+  )
+}
