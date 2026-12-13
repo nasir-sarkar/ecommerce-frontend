@@ -69,3 +69,44 @@ import ProductReviews_Admin     from './admin/pages/ProductReviews_Admin';
 import HomeSettings_Admin       from './admin/pages/HomeSettings_Admin';
 import ViewOrder_Admin          from './admin/pages/ViewOrder_Admin';
 import Profile_Admin          from './admin/pages/Profile_Admin';
+
+// Seller Panel
+import SellerLayout       from './seller/components/SellerLayout'
+import Dashboard_Seller   from './seller/pages/Dashboard_Seller'
+import Product_Seller     from './seller/pages/Product_Seller'
+import Orders_Seller      from './seller/pages/Orders_Seller'
+import Refund_Seller      from './seller/pages/Refund_Seller'
+import AddNewProduct_Seller      from './seller/pages/AddNewProduct_Seller'
+import EditProduct_Seller        from './seller/pages/EditProduct_Seller'
+import ViewOrder_Seller          from './seller/pages/ViewOrder_Seller'
+import PickupPointOrders_Seller  from './seller/pages/PickupPointOrders_Seller'
+import UnpaidOrders_Seller       from './seller/pages/UnpaidOrders_Seller'
+import SellerRating_Seller       from './seller/pages/SellerRating_Seller'
+import Profile_Seller           from './seller/pages/Profile_Seller'
+
+
+// User Panel
+import UserLayout             from './user/components/UserLayout'
+import Dashboard_User         from './user/pages/Dashboard_User'
+import Wishlist_User          from './user/pages/Wishlist_User'
+import RefundRequests_User    from './user/pages/RefundRequests_User'
+import ManageProfile_User     from './user/pages/ManageProfile_User'
+import MyWallet_User          from './user/pages/MyWallet_User'
+import FollowedSellers_User   from './user/pages/FollowedSellers_User'
+import DeleteAccount_User     from './user/pages/DeleteAccount_User'
+import UserComingSoon         from './user/components/UserComingSoon'
+import PurchaseHistory_User from './user/pages/PurchaseHistory_User'
+
+// Placeholders
+
+function AdminComingSoon() {
+  return (
+    <div className="text-center py-20 px-4">
+      <div className="text-[48px] mb-4">🚧</div>
+      <h2 className="text-[20px] font-bold text-[#232734] mb-2">Coming Soon</h2>
+      <p className="text-[#a1a5b3] text-[14px]">
+        This section will be connected to the API in a future update.
+      </p>
+    </div>
+  )
+}
