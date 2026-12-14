@@ -289,18 +289,32 @@ export default function Home() {
           <Container>
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 lg:items-stretch">
               <div className="lg:col-span-2">
-                <div className="rounded-[6px] h-[400px] xl:h-[516px] bg-[#f3f4f6] animate-pulse" />
+                <div className="relative rounded-[6px] h-[400px] xl:h-[516px] bg-[#e5e7eb] animate-pulse">
+                  <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5">
+                    <div className="h-2 w-4 rounded-full bg-white/80" />
+                    <div className="h-2 w-2 rounded-full bg-white/80" />
+                    <div className="h-2 w-2 rounded-full bg-white/80" />
+                  </div>
+                </div>
               </div>
               <div className="lg:col-span-3 flex flex-col gap-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="rounded-[6px] bg-[#f3f4f6] animate-pulse" style={{ minHeight: 220 }} />
+                  <div className="relative rounded-[6px] bg-[#e5e7eb] animate-pulse" style={{ minHeight: 220 }}>
+                    <div className="absolute bottom-0 w-full py-3 px-2 flex gap-1 justify-center">
+                      {Array.from({ length: 4 }).map((_, i) => (
+                        <div key={i} className="bg-white rounded min-w-[40px] h-[30px]" />
+                      ))}
+                    </div>
+                  </div>
                   <div>
-                    <div className="h-4 w-32 bg-[#f3f4f6] rounded animate-pulse mb-3 ml-1" />
+                    <div className="h-4 w-32 bg-[#e5e7eb] rounded animate-pulse mb-3 ml-1" />
                     <div className="grid grid-cols-4 gap-2">
                       {Array.from({ length: 8 }).map((_, i) => (
                         <div key={i} className="flex flex-col items-center">
-                          <div className="w-[70px] h-[70px] md:w-[58px] md:h-[58px] xl:w-[80px] xl:h-[80px] rounded-[6px] bg-[#f3f4f6] animate-pulse" />
-                          <div className="mt-1 h-2.5 w-10 bg-[#f3f4f6] rounded animate-pulse" />
+                          <div className="w-[70px] h-[70px] md:w-[58px] md:h-[58px] xl:w-[80px] xl:h-[80px] rounded-[6px] bg-white border border-[#f3f4f6] p-1.5">
+                            <div className="w-full h-full rounded bg-[#e5e7eb] animate-pulse" />
+                          </div>
+                          <div className="mt-1 h-2.5 w-10 bg-[#e5e7eb] rounded animate-pulse" />
                         </div>
                       ))}
                     </div>
