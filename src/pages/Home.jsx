@@ -282,7 +282,118 @@ export default function Home() {
       .catch(() => setLoading(false))
   }, [])
 
-  if (loading) return null  
+  if (loading) {
+    return (
+      <div>
+        <div className="py-8 bg-[#f5f5f5]">
+          <Container>
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 lg:items-stretch">
+              <div className="lg:col-span-2">
+                <div className="rounded-[6px] h-[400px] xl:h-[516px] bg-[#f3f4f6] animate-pulse" />
+              </div>
+              <div className="lg:col-span-3 flex flex-col gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="rounded-[6px] bg-[#f3f4f6] animate-pulse" style={{ minHeight: 220 }} />
+                  <div>
+                    <div className="h-4 w-32 bg-[#f3f4f6] rounded animate-pulse mb-3 ml-1" />
+                    <div className="grid grid-cols-4 gap-2">
+                      {Array.from({ length: 8 }).map((_, i) => (
+                        <div key={i} className="flex flex-col items-center">
+                          <div className="w-[70px] h-[70px] md:w-[58px] md:h-[58px] xl:w-[80px] xl:h-[80px] rounded-[6px] bg-[#f3f4f6] animate-pulse" />
+                          <div className="mt-1 h-2.5 w-10 bg-[#f3f4f6] rounded animate-pulse" />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-auto md:col-span-2 bg-white border border-[#f3f4f6] rounded p-3">
+                  <div className="h-3.5 w-28 bg-[#f3f4f6] rounded animate-pulse mb-2" />
+                  <div className="flex gap-2 overflow-hidden">
+                    {Array.from({ length: 3 }).map((_, i) => (
+                      <div key={i} className="flex items-center gap-2 p-2 border border-[#f3f4f6] rounded flex-shrink-0" style={{ minWidth: 195 }}>
+                        <div className="w-[50px] h-[50px] flex-shrink-0 bg-[#f3f4f6] rounded animate-pulse" />
+                        <div className="flex-1">
+                          <div className="h-2.5 w-24 bg-[#f3f4f6] rounded animate-pulse" />
+                          <div className="h-3 w-12 bg-[#f3f4f6] rounded animate-pulse mt-2" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Container>
+        </div>
+
+        <div className="py-5 bg-white">
+          <Container>
+            <div className="border border-[#f3f4f6] rounded-[6px] p-4">
+              <div className="flex items-stretch gap-3">
+                <div className="flex-shrink-0 bg-[#f3f4f6] rounded min-w-[160px] h-[100px] animate-pulse" />
+                <div className="flex-1 flex gap-3 overflow-hidden">
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <div key={i} className="flex-shrink-0 w-[110px]">
+                      <div className="rounded-[6px] aspect-[4/3] bg-[#f3f4f6] animate-pulse" />
+                      <div className="mt-1 h-2.5 w-16 mx-auto bg-[#f3f4f6] rounded animate-pulse" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </Container>
+        </div>
+
+        <div className="py-5 bg-white">
+          <Container>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              <div className="lg:col-span-2 border border-[#f3f4f6] rounded-[6px] p-4">
+                <div className="h-4 w-28 bg-[#f3f4f6] rounded animate-pulse mb-3" />
+                <div className="grid grid-cols-5 gap-3">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <div key={i}>
+                      <div className="aspect-square rounded-lg bg-[#f3f4f6] animate-pulse" />
+                      <div className="mt-2 h-2.5 w-full bg-[#f3f4f6] rounded animate-pulse" />
+                      <div className="mt-1.5 h-3 w-12 bg-[#f3f4f6] rounded animate-pulse" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="border border-[#f3f4f6] rounded-[6px] p-4">
+                <div className="h-4 w-24 bg-[#f3f4f6] rounded animate-pulse mb-3" />
+                <div className="aspect-square rounded-lg bg-[#f3f4f6] animate-pulse" />
+                <div className="mt-2 h-2.5 w-3/4 bg-[#f3f4f6] rounded animate-pulse" />
+                <div className="mt-1.5 h-3 w-12 bg-[#f3f4f6] rounded animate-pulse" />
+              </div>
+            </div>
+          </Container>
+        </div>
+
+        <div className="py-4">
+          <Container>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="rounded-[6px] h-[160px] bg-[#f3f4f6] animate-pulse" />
+              ))}
+            </div>
+          </Container>
+        </div>
+
+        <div className="py-5">
+          <Container>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
+              {Array.from({ length: 12 }).map((_, i) => (
+                <div key={i}>
+                  <div className="aspect-square rounded-lg bg-[#f3f4f6] animate-pulse" />
+                  <div className="mt-2 h-2.5 w-full bg-[#f3f4f6] rounded animate-pulse" />
+                  <div className="mt-1.5 h-3 w-12 bg-[#f3f4f6] rounded animate-pulse" />
+                </div>
+              ))}
+            </div>
+          </Container>
+        </div>
+      </div>
+    )
+  }
 
   /* destructure with safe fallbacks */
   const {
