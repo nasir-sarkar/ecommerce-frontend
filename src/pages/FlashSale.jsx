@@ -121,7 +121,31 @@ export default function FlashSale() {
     fetchFlashSale()
   }, [])
 
-  if (loading) return null
+  if (loading) {
+    return (
+      <div className="py-6">
+        <Container>
+          <div className="flex items-center justify-between mb-5">
+            <h1 className="text-xl font-bold text-[#292933]">Flash deals</h1>
+            <Breadcrumb items={[{ label: 'Flash deals' }]} />
+          </div>
+          <div className="rounded-[6px] mb-5 h-[200px] bg-[#f3f4f6] animate-pulse" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="relative h-[400px] xl:h-[475px] bg-[#f3f4f6] animate-pulse">
+                <div className="absolute top-5 left-3 xl:left-5 flex gap-1">
+                  {Array.from({ length: 4 }).map((_, j) => (
+                    <div key={j} className="w-[42px] h-[34px] bg-white/70 rounded" />
+                  ))}
+                </div>
+                <div className="absolute top-5 right-3 xl:right-5 w-12 h-7 bg-white/70 rounded-sm" />
+              </div>
+            ))}
+          </div>
+        </Container>
+      </div>
+    )
+  }
 
   const bannerImage = flashData?.bannerImage || '/images/Placeholder.png'
   const flashDeals  = flashData?.deals       || []
