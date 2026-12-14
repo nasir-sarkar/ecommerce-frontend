@@ -84,7 +84,7 @@ const DEFAULT = {
     { name: 'Login to Delivery Boy Panel', path: '/delivery-login' },
     { name: 'Download Delivery Boy App',   path: '/delivery-app' },
   ],
-  copyrightText: 'Active eCommerce CMS 2025',
+  copyrightText: 'Active eCommerce CMS 2026',
 }
 
 export default function Footer() {
@@ -292,16 +292,6 @@ export default function Footer() {
               <h4 className="text-[14px] font-bold text-[#919199] uppercase mb-3">Seller Zone</h4>
               <ul className="space-y-2 mb-5">
                 {(sellerLinks || []).map((link) => (
-                  <li key={link.name}>
-                    <Link to={link.path} className="text-[13px] text-[#b5b5bf] hover:text-white transition-colors">
-                      {link.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <h4 className="text-[14px] font-bold text-[#919199] uppercase mb-3">Delivery Boy</h4>
-              <ul className="space-y-2">
-                {(deliveryLinks || []).map((link) => (
                   <li key={link.name}>
                     <Link to={link.path} className="text-[13px] text-[#b5b5bf] hover:text-white transition-colors">
                       {link.name}
