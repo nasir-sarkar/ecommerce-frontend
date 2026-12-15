@@ -70,7 +70,7 @@
 
 | 🧭 Dashboards | 🔌 API Resources | 🗃️ Mongoose Models | 🧠 Controllers | 🎭 Roles | 🖥️ Storefront Pages |
 |:---:|:---:|:---:|:---:|:---:|:---:|
-| **3** | **20** | **18** | **19** | **3** | **24** |
+| **3** | **20** | **18** | **19** | **3** | **22** |
 | Admin · Seller<br/>Customer | modular REST<br/>route groups | schemas with<br/>references | one per<br/>resource domain | `admin`<br/>`seller` · `user` | catalog &<br/>content |
 
 </div>
@@ -203,7 +203,7 @@ The goal of this project was to simulate a real-world, scalable marketplace arch
 ## ✨ Key Features
 
 <details open>
-<summary><b>🌐 &nbsp;Public Storefront</b> &nbsp;<sub><code>24 pages</code></sub></summary>
+<summary><b>🌐 &nbsp;Public Storefront</b> &nbsp;<sub><code>22 pages</code></sub></summary>
 
 <br/>
 
@@ -214,7 +214,7 @@ The goal of this project was to simulate a real-world, scalable marketplace arch
 - Flash sale campaigns with dedicated deal pages
 - Seller storefronts — browse products by individual seller
 - Blog system with categories and detail pages
-- Wishlist, contact form, and static policy pages (Terms, Privacy, Returns, Support)
+- Wishlist, contact form, and DB-driven policy pages (Terms, Privacy, Returns, Support)
 
 </details>
 
@@ -414,7 +414,7 @@ E-Commerce/
 │       │   │                        FollowedSellers · Profile
 │       │   └── components/
 │       │
-│       ├── 🌐 pages/                 24 storefront pages
+│       ├── 🌐 pages/                 22 storefront pages
 │       │                            Home · Categories · Brands · Search
 │       │                            ProductDetails · Cart · Checkout
 │       │                            FlashSale · SellerStore · Blogs · Policies
