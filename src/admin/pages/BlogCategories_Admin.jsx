@@ -110,7 +110,7 @@ export default function BlogCategories_Admin() {
     try {
       const res  = await fetch(`${API}/blog-categories`, {
         method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
         body:    JSON.stringify({ name: newCategoryName.trim() }),
       })
       const data = await res.json()
@@ -147,7 +147,7 @@ export default function BlogCategories_Admin() {
       try {
         const createRes = await fetch(`${API}/blog-categories`, {
           method:  'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
           body:    JSON.stringify({ name: cat.name }),
         })
         if (!createRes.ok) {
@@ -170,7 +170,7 @@ export default function BlogCategories_Admin() {
     try {
       const res  = await fetch(`${API}/blog-categories/${cat._id}`, {
         method:  'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
         body:    JSON.stringify({ name: editName.trim() }),
       })
       const data = await res.json()
@@ -202,7 +202,7 @@ export default function BlogCategories_Admin() {
     }
 
     try {
-      const res  = await fetch(`${API}/blog-categories/${cat._id}`, { method: 'DELETE' })
+      const res  = await fetch(`${API}/blog-categories/${cat._id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${localStorage.getItem('ec_token')}` } })
       const data = await res.json()
       if (!res.ok) { alert(data.message || 'Failed to delete category'); return }
       fetchCategories()

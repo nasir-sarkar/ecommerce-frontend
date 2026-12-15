@@ -43,6 +43,7 @@ function BrowseFile({ onFileSelect, value = '' }) {
       formData.append('image', file)
       const response = await fetch(`${API}/upload`, {
         method: 'POST',
+        headers: { Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
         body: formData
       })
       const data = await response.json()
@@ -195,7 +196,7 @@ export default function EditBrand_Admin() {
 
       const updateResponse = await fetch(`${API}/brands/${config._id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
         body: JSON.stringify({
           ...config,
           brands: updatedBrands,

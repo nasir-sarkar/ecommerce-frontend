@@ -283,13 +283,13 @@ export default function Product_Seller() {
   }
 
   const patchProduct = async (id, body) => {
-    await fetch(`${API}/products/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    await fetch(`${API}/products/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` }, body: JSON.stringify(body) })
     fetchAllSellerProducts()
   }
 
   const handleDeleteProduct = async (id) => {
     if (!confirm('Are you sure you want to delete this product?')) return
-    try { await fetch(`${API}/products/${id}`, { method: 'DELETE' }); fetchAllSellerProducts(); fetchAllSellerProducts() }
+    try { await fetch(`${API}/products/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${localStorage.getItem('ec_token')}` } }); fetchAllSellerProducts(); fetchAllSellerProducts() }
     catch { alert('Failed to delete product') }
   }
 
@@ -298,8 +298,8 @@ export default function Product_Seller() {
     if (action === 'Delete' && !confirm(`Delete ${selectedProducts.length} product(s)?`)) return
     try {
       for (const id of selectedProducts) {
-        if (action === 'Delete') await fetch(`${API}/products/${id}`, { method: 'DELETE' })
-        else if (action === 'Publish') await fetch(`${API}/products/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ published: true }) })
+        if (action === 'Delete') await fetch(`${API}/products/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${localStorage.getItem('ec_token')}` } })
+        else if (action === 'Publish') await fetch(`${API}/products/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` }, body: JSON.stringify({ published: true }) })
       }
       alert(`${selectedProducts.length} product(s) updated successfully`)
       setSelectedProducts([])

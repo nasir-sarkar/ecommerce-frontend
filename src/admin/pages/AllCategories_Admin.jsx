@@ -48,7 +48,7 @@ function CategoryRow({ cat, onUpdate }) {
     try {
       const response = await fetch(`${API_URL}/categories/${cat._id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
         body: JSON.stringify({ ...cat, featured: value })
       })
       if (response.ok) {
@@ -65,7 +65,7 @@ function CategoryRow({ cat, onUpdate }) {
     try {
       const response = await fetch(`${API_URL}/categories/${cat._id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
         body: JSON.stringify({ ...cat, hot: value })
       })
       if (response.ok) {
@@ -81,7 +81,8 @@ function CategoryRow({ cat, onUpdate }) {
     if (window.confirm(`Are you sure you want to delete "${cat.name}"?`)) {
       try {
         const response = await fetch(`${API_URL}/categories/${cat._id}`, {
-          method: 'DELETE'
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${localStorage.getItem('ec_token')}` }
         })
         if (response.ok) {
           onUpdate(null, cat._id) // Signal to remove this category

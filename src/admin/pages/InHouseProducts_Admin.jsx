@@ -176,23 +176,23 @@ export default function InHouseProducts_Admin() {
     try {
       for (const productId of selectedProducts) {
         if (action === 'Delete') {
-          await fetch(`${API_BASE_URL}/products/${productId}`, { method: 'DELETE' })
+          await fetch(`${API_BASE_URL}/products/${productId}`, { method: 'DELETE', headers: { Authorization: `Bearer ${localStorage.getItem('ec_token')}` } })
         } else if (action === 'Publish') {
           await fetch(`${API_BASE_URL}/products/${productId}`, {
             method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
             body: JSON.stringify({ published: true })
           })
         } else if (action === 'Mark Featured') {
           await fetch(`${API_BASE_URL}/products/${productId}`, {
             method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
             body: JSON.stringify({ featured: true })
           })
         } else if (action === 'Mark Todays Deal') {
           await fetch(`${API_BASE_URL}/products/${productId}`, {
             method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
             body: JSON.stringify({ todaysDeal: true })
           })
         }
@@ -211,7 +211,7 @@ export default function InHouseProducts_Admin() {
     try {
       await fetch(`${API_BASE_URL}/products/${id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
         body: JSON.stringify({ published: value })
       })
       fetchProducts()
@@ -224,7 +224,7 @@ export default function InHouseProducts_Admin() {
     try {
       await fetch(`${API_BASE_URL}/products/${id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
         body: JSON.stringify({ featured: value })
       })
       fetchProducts()
@@ -237,7 +237,7 @@ export default function InHouseProducts_Admin() {
     try {
       await fetch(`${API_BASE_URL}/products/${id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
         body: JSON.stringify({ todaysDeal: value })
       })
       fetchProducts()
@@ -249,7 +249,7 @@ export default function InHouseProducts_Admin() {
   const handleDeleteProduct = async (id) => {
     if (!confirm('Are you sure you want to delete this product?')) return
     try {
-      await fetch(`${API_BASE_URL}/products/${id}`, { method: 'DELETE' })
+      await fetch(`${API_BASE_URL}/products/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${localStorage.getItem('ec_token')}` } })
       fetchProducts()
     } catch (err) {
       console.error('Error deleting product:', err)

@@ -125,7 +125,7 @@ export default function AllBrands_Admin() {
           const updatedBrands = brandConfig.brands.filter(b => b._id !== brandId)
           const updateRes = await fetch(`${API}/brands/${brandConfig._id}`, {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
             body: JSON.stringify({ ...brandConfig, brands: updatedBrands })
           })
 
@@ -158,7 +158,7 @@ export default function AllBrands_Admin() {
           const updatedBrands = brandConfig.brands.filter(b => !selectedBrands.includes(b._id))
           const updateRes = await fetch(`${API}/brands/${brandConfig._id}`, {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
             body: JSON.stringify({ ...brandConfig, brands: updatedBrands })
           })
 

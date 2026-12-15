@@ -60,7 +60,7 @@ function BrowseFile({ onFileSelect, previewUrl = '' }) {
     try {
       const formData = new FormData()
       formData.append('image', file)
-      const res  = await fetch(`${API}/upload`, { method: 'POST', body: formData })
+      const res  = await fetch(`${API}/upload`, { method: 'POST', headers: { Authorization: `Bearer ${localStorage.getItem('ec_token')}` }, body: formData })
       const data = await res.json()
       if (data.url) {
         setFileName(file.name)

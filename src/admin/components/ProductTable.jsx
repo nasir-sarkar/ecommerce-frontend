@@ -91,7 +91,7 @@ function ProductRow({ product, checked, onCheck, onTogglePublished, onToggleFeat
       
       const createResponse = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5000/api'}/products`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
         body: JSON.stringify(duplicated)
       })
       

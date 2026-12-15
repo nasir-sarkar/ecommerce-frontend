@@ -116,7 +116,7 @@ export default function AllPosts_Admin() {
     try {
       const response = await fetch(`${API_BASE_URL}/blogs/${id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
         body: JSON.stringify({ isPublished: newStatus })
       })
       if (!response.ok) throw new Error('Failed to update status')
@@ -131,7 +131,7 @@ export default function AllPosts_Admin() {
   const handleDelete = async (id) => {
     if (!confirm('Are you sure you want to delete this post?')) return
     try {
-      const response = await fetch(`${API_BASE_URL}/blogs/${id}`, { method: 'DELETE' })
+      const response = await fetch(`${API_BASE_URL}/blogs/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${localStorage.getItem('ec_token')}` } })
       if (!response.ok) throw new Error('Failed to delete post')
       fetchPosts()
     } catch (err) {

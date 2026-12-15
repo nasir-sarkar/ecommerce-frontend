@@ -323,7 +323,7 @@ function HomeSliderTab({ data, onUpdate, saving }) {
     const fd = new FormData()
     fd.append('image', file)
     try {
-      const res = await fetch(`${API_URL}/upload`, { method: 'POST', body: fd })
+      const res = await fetch(`${API_URL}/upload`, { method: 'POST', headers: { Authorization: `Bearer ${localStorage.getItem('ec_token')}` }, body: fd })
       if (!res.ok) throw new Error()
       const { url } = await res.json()
       const newData = [...data]
@@ -449,7 +449,7 @@ function Banner1Tab({ data, onUpdate, saving }) {
     const fd = new FormData()
     fd.append('image', file)
     try {
-      const res = await fetch(`${API_URL}/upload`, { method: 'POST', body: fd })
+      const res = await fetch(`${API_URL}/upload`, { method: 'POST', headers: { Authorization: `Bearer ${localStorage.getItem('ec_token')}` }, body: fd })
       if (!res.ok) throw new Error()
       const { url } = await res.json()
       const newData = [...data]
@@ -509,7 +509,7 @@ function Banner2Tab({ data, onUpdate, saving }) {
     const fd = new FormData()
     fd.append('image', file)
     try {
-      const res = await fetch(`${API_URL}/upload`, { method: 'POST', body: fd })
+      const res = await fetch(`${API_URL}/upload`, { method: 'POST', headers: { Authorization: `Bearer ${localStorage.getItem('ec_token')}` }, body: fd })
       if (!res.ok) throw new Error()
       const { url } = await res.json()
       const newData = [...data]
@@ -813,7 +813,7 @@ function FlashDeal2Tab({ saving, onSave }) {
   const uploadImage = async (file) => {
     const fd = new FormData()
     fd.append('image', file)
-    const res = await fetch(`${API_URL}/upload`, { method: 'POST', body: fd })
+    const res = await fetch(`${API_URL}/upload`, { method: 'POST', headers: { Authorization: `Bearer ${localStorage.getItem('ec_token')}` }, body: fd })
     if (!res.ok) throw new Error('Upload failed')
     return (await res.json()).url
   }
@@ -831,7 +831,7 @@ function FlashDeal2Tab({ saving, onSave }) {
     try {
       const res = await fetch(`${API_URL}/flash-sale/banner`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
         body: JSON.stringify({ bannerImage: bannerImg }),
       })
       if (!res.ok) throw new Error()
@@ -881,7 +881,7 @@ function FlashDeal2Tab({ saving, onSave }) {
   const deleteDeal = async (deal) => {
     if (!window.confirm(`Delete Deal #${deal.id}?`)) return
     try {
-      const res = await fetch(`${API_URL}/flash-sale/deals/${deal.id}`, { method: 'DELETE' })
+      const res = await fetch(`${API_URL}/flash-sale/deals/${deal.id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${localStorage.getItem('ec_token')}` } })
       if (!res.ok) throw new Error()
       if (openDealId === deal.id) setOpenDealId(null)
       fetchData()
@@ -900,11 +900,11 @@ function FlashDeal2Tab({ saving, onSave }) {
     try {
       let res
       if (inDeal) {
-        res = await fetch(`${API_URL}/flash-sale/deals/${dealId}/products/${productId}`, { method: 'DELETE' })
+        res = await fetch(`${API_URL}/flash-sale/deals/${dealId}/products/${productId}`, { method: 'DELETE', headers: { Authorization: `Bearer ${localStorage.getItem('ec_token')}` } })
       } else {
         res = await fetch(`${API_URL}/flash-sale/deals/${dealId}/products`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
           body: JSON.stringify({ productId }),
         })
         if (res.status === 409) return
@@ -930,14 +930,14 @@ function FlashDeal2Tab({ saving, onSave }) {
         if (!existing.includes(id)) {
           await fetch(`${API_URL}/flash-sale/deals/${dealId}/products`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
             body: JSON.stringify({ productId: id }),
           })
         }
       }
       for (const id of existing) {
         if (!ids.includes(id)) {
-          await fetch(`${API_URL}/flash-sale/deals/${dealId}/products/${id}`, { method: 'DELETE' })
+          await fetch(`${API_URL}/flash-sale/deals/${dealId}/products/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${localStorage.getItem('ec_token')}` } })
         }
       }
       alert('Products saved!')
@@ -1271,7 +1271,7 @@ export default function HomeSettings_Admin() {
     try {
       const res = await fetch(`${API_URL}/home/hero-banners`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
         body: JSON.stringify({ heroBanners: newData.map(d => d.img) }),
       })
       if (!res.ok) throw new Error()
@@ -1288,7 +1288,7 @@ export default function HomeSettings_Admin() {
       const body = { flashDealBanner: deal?.img || '', flashDealEnd: deal?.end || '' }
       const res = await fetch(`${API_URL}/home/flash-deal-banner`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
         body: JSON.stringify(body),
       })
       if (!res.ok) throw new Error()
@@ -1304,7 +1304,7 @@ export default function HomeSettings_Admin() {
       const banners = newData.map(d => ({ img: d.img, alt: d.link }))
       const res = await fetch(`${API_URL}/home/promotion-banners`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
         body: JSON.stringify({ promotionBanners: banners }),
       })
       if (!res.ok) throw new Error()
@@ -1320,7 +1320,7 @@ export default function HomeSettings_Admin() {
       const shopsLongBanner = newData[0]?.img || ''
       const res = await fetch(`${API_URL}/home/shops-long-banner`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
         body: JSON.stringify({ shopsLongBanner }),
       })
       if (!res.ok) throw new Error()
@@ -1336,7 +1336,7 @@ export default function HomeSettings_Admin() {
       const products = newIds.map(id => allProducts.find(p => p._id === id)).filter(p => p)
       const res = await fetch(`${API_URL}/home`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
         body: JSON.stringify({ auctionProducts: products }),
       })
       if (!res.ok) throw new Error()
@@ -1352,7 +1352,7 @@ export default function HomeSettings_Admin() {
       const products = newIds.map(id => allProducts.find(p => p._id === id)).filter(p => p)
       const res = await fetch(`${API_URL}/home`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
         body: JSON.stringify({ classifiedAds: products }),
       })
       if (!res.ok) throw new Error()
@@ -1368,7 +1368,7 @@ export default function HomeSettings_Admin() {
       const products = newIds.map(id => allProducts.find(p => p._id === id)).filter(p => p)
       const res = await fetch(`${API_URL}/home`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
         body: JSON.stringify({ preOrderProducts: products }),
       })
       if (!res.ok) throw new Error()
@@ -1384,7 +1384,7 @@ export default function HomeSettings_Admin() {
       const products = newIds.map(id => allProducts.find(p => p._id === id)).filter(p => p)
       const res = await fetch(`${API_URL}/home`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
         body: JSON.stringify({ allProducts: products }),
       })
       if (!res.ok) throw new Error()

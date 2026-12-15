@@ -2,7 +2,7 @@ import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import Navbar from './components/layout/Navbar'
 import Footer from './components/layout/Footer'
-// import ProtectedRoute from './components/common/ProtectedRoute'
+import ProtectedRoute from './components/common/ProtectedRoute'
 
 import Registration from './pages/Registration'
 import Login from './pages/Login'
@@ -138,7 +138,7 @@ function Layout() {
     return (
       
         <Routes>
-          <Route path="/admin" element={<AdminLayout />}>
+          <Route path="/admin" element={<ProtectedRoute requiredRole="admin" redirectTo="/admin/pages/login"><AdminLayout /></ProtectedRoute>}>
             <Route index            element={<Dashboard_Admin />} />
             <Route path="dashboard" element={<Dashboard_Admin />} />
 
@@ -208,7 +208,7 @@ function Layout() {
     return (
       
         <Routes>
-          <Route path="/seller" element={<SellerLayout />}>
+          <Route path="/seller" element={<ProtectedRoute requiredRole="seller" redirectTo="/seller/pages/login"><SellerLayout /></ProtectedRoute>}>
             <Route path="dashboard" element={<Dashboard_Seller />} />
             <Route path="products"  element={<Product_Seller />} />
             <Route path="products/create" element={<AddNewProduct_Seller />} />
@@ -248,7 +248,7 @@ function Layout() {
           <Navbar />
           <main className="flex-1">
             <Routes>
-              <Route path="/user" element={<UserLayout />}>
+              <Route path="/user" element={<ProtectedRoute redirectTo="/user/pages/login"><UserLayout /></ProtectedRoute>}>
                 {/* Implemented pages */}
                 <Route index               element={<Dashboard_User />} />
                 <Route path="dashboard"    element={<Dashboard_User />} />

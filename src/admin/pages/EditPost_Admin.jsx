@@ -65,7 +65,7 @@ function BrowseFile({ onFileSelect, previewUrl = '' }) {
     try {
       const formData = new FormData()
       formData.append('image', file)
-      const res  = await fetch(`${API}/upload`, { method: 'POST', body: formData })
+      const res  = await fetch(`${API}/upload`, { method: 'POST', headers: { Authorization: `Bearer ${localStorage.getItem('ec_token')}` }, body: formData })
       const data = await res.json()
       if (data.url) {
         setFileName(file.name)
@@ -182,7 +182,7 @@ export default function EditPost_Admin() {
     try {
       const res    = await fetch(`${API}/blogs/${id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
         body: JSON.stringify(payload),
       })
       const result = await res.json()

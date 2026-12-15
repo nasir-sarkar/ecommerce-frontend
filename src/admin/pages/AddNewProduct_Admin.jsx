@@ -118,7 +118,7 @@ function ImageUpload({ label, note, value, onChange, fieldName }) {
     try {
       const fd = new FormData()
       fd.append('image', file)
-      const res  = await fetch(`${API}/upload`, { method: 'POST', body: fd })
+      const res  = await fetch(`${API}/upload`, { method: 'POST', headers: { Authorization: `Bearer ${localStorage.getItem('ec_token')}` }, body: fd })
       const data = await res.json()
       if (data.url) onChange(data.url)
       else setError('Upload failed')
@@ -346,7 +346,7 @@ export default function AddNewProduct_Admin() {
     try {
       const res  = await fetch(`${API}/products`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
         body: JSON.stringify(buildPayload(publishedVal)),
       })
       const data = await res.json()

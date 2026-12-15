@@ -96,7 +96,7 @@ export default function AddNewCategory_Admin() {
 
       const res  = await fetch(`${API}/categories/${parent}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('ec_token')}` },
         body: JSON.stringify({ ...selectedParentCat, cols: updatedCols }),
       })
       const data = await res.json()
