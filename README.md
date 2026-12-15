@@ -264,7 +264,10 @@ The goal of this project was to simulate a real-world, scalable marketplace arch
 <br/>
 
 - **JWT-based authentication** with the user role (`admin`, `seller`, `user`) stored in the token
-- Admin-only middleware (`requireAdmin`) on `/api/manage`, `/api/dashboard` stats and admin order routes
+- Admin-only middleware (`requireAdmin`) on `/api/manage`, `/api/dashboard` stats, admin order routes, product review moderation, and every write route for brands, categories, blogs, blog categories, category discounts, flash sales, home, footer, policy and contact management
+- Seller-only middleware (`requireSeller`) on seller order routes; product writes use `requireAdminOrSeller`, and a seller can only modify products whose `seller` matches their own shop name
+- Image uploads require a logged-in user
+- The frontend sends the token as `Authorization: Bearer <token>` (stored under the `ec_token` localStorage key) on admin and seller write requests, and the admin, seller and customer panels are guarded by `ProtectedRoute`
 - Separate login flows for Admin, Seller, and Customer
 
 </details>
@@ -342,7 +345,7 @@ The goal of this project was to simulate a real-world, scalable marketplace arch
 | 17 | `/api/blogs` | Blog posts |
 | 18 | `/api/blog-categories` | Blog taxonomy |
 | 19 | `/api/contact` | Contact form submissions |
-| 20 | `/api/upload` | Multer image uploads → `/uploads` |
+| 20 | `/api/upload` | Multer image uploads → `/uploads` (login required) |
 
 </details>
 
@@ -439,7 +442,7 @@ E-Commerce/
     │                                Home · Footer · Policy · Contact
     │
     ├── 🛡️ middleware/
-    │   ├── auth.js                  generateToken · verifyToken · requireAdmin
+    │   ├── auth.js                  generateToken · verifyToken · requireAdmin · requireSeller · requireAdminOrSeller
     │   └── upload.js                Multer · 5 MB cap · image-only filter
     │
     ├── ⚙️ config/
@@ -502,7 +505,7 @@ npm install
 ### 2. Environment Variables
 
 > [!IMPORTANT]
-> Both files are required. The backend won't connect without `MONGO_URI`, and the frontend needs `VITE_API_URL` — several pages read it without a localhost fallback. Keep `.env` out of version control — it's already covered by `.gitignore`.
+> Both files are required. The backend won't connect without `MONGO_URI`, login and token verification won't work without `JWT_SECRET` (there is no built-in fallback), and the frontend needs `VITE_API_URL` — several pages read it without a localhost fallback. Keep `.env` out of version control — it's already covered by `.gitignore`.
 
 <table>
 <tr>
@@ -533,7 +536,7 @@ VITE_API_URL=http://localhost:5000/api
 |:---|:---:|:---|
 | `PORT` | 🟢 backend | Express listen port — defaults to `5000` |
 | `MONGO_URI` | 🟢 backend | Mongoose connection string (local or Atlas) |
-| `JWT_SECRET` | 🟢 backend | Signing key for 7-day access tokens |
+| `JWT_SECRET` | 🟢 backend | Signing key for 7-day access tokens — required, no built-in fallback |
 | `VITE_API_URL` | ⚛️ frontend | Base URL most `fetch` calls are issued against |
 
 </div>
