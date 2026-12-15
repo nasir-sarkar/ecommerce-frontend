@@ -1,3 +1,4 @@
+import cachedFetch from '../utils/cachedFetch'
 import { useState, useEffect } from 'react'
 import { useSearchParams, Link } from 'react-router-dom'
 import Container from '../components/common/Container'
@@ -17,7 +18,7 @@ export default function SearchResults() {
     const fetchProducts = async () => {
       try {
         setLoading(true)
-        const res = await fetch(`${API_URL}/products?limit=500`)
+        const res = await cachedFetch(`${API_URL}/products?limit=500`)
         const data = await res.json()
         setProducts(data.products || [])
       } catch (err) {

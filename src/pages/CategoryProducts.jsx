@@ -1,3 +1,4 @@
+import cachedFetch from '../utils/cachedFetch'
 import { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -339,8 +340,8 @@ export default function CategoryProducts() {
       setLoading(true);
       try {
         const [catRes, prodRes] = await Promise.all([
-          fetch(`${API_URL}/categories`),
-          fetch(`${API_URL}/products?limit=1000`),
+          cachedFetch(`${API_URL}/categories`),
+          cachedFetch(`${API_URL}/products?limit=1000`),
         ]);
 
         const dbCategories = catRes.ok ? await catRes.json() : [];

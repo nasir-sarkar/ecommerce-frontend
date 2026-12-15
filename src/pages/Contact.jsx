@@ -1,3 +1,4 @@
+import cachedFetch from '../utils/cachedFetch'
 import { useState, useEffect } from 'react'
 import Container from '../components/common/Container'
 import Breadcrumb from '../components/common/Breadcrumb'
@@ -19,7 +20,7 @@ export default function Contact() {
 
   const fetchContactInfo = async () => {
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/contact/info`)
+      const response = await cachedFetch(`${import.meta.env.VITE_API_URL}/contact/info`)
       const data = await response.json()
 
       if (data.success) {

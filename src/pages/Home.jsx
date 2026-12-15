@@ -1,3 +1,4 @@
+import cachedFetch from '../utils/cachedFetch'
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import Container from '../components/common/Container'
@@ -276,7 +277,7 @@ export default function Home() {
   const [todayDealIndex, setTodayDealIndex] = useState(0)
 
   useEffect(() => {
-    fetch(`${API_URL}/home`)
+    cachedFetch(`${API_URL}/home`)
       .then(r => r.json())
       .then(json => { setHome(json); setLoading(false) })
       .catch(() => setLoading(false))

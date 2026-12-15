@@ -1,3 +1,4 @@
+import cachedFetch from '../utils/cachedFetch'
 import { useState, useEffect, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import Container from '../components/common/Container'
@@ -164,7 +165,7 @@ export default function SellerStore() {
     const fetchProducts = async () => {
       setLoading(true)
       try {
-        const res  = await fetch(`${API_URL}/products?limit=200`)
+        const res  = await cachedFetch(`${API_URL}/products?limit=200`)
         const data = await res.json()
         const all  = (data.products || []).filter(
           p => p.seller?.toLowerCase() === decodedSeller.toLowerCase()

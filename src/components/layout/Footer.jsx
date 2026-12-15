@@ -1,3 +1,4 @@
+import cachedFetch from '../../utils/cachedFetch'
 import { Link } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 
@@ -91,7 +92,7 @@ export default function Footer() {
   const [data, setData] = useState(DEFAULT)
 
   useEffect(() => {
-    fetch(`${API_URL}/footer`)
+    cachedFetch(`${API_URL}/footer`)
       .then(r => r.ok ? r.json() : null)
       .then(json => { if (json) setData(json) })
       .catch(() => {/* use defaults */})

@@ -1,3 +1,4 @@
+import cachedFetch from '../utils/cachedFetch'
 import { useState, useEffect } from 'react'
 import Container from '../components/common/Container'
 import { Link } from 'react-router-dom'
@@ -14,7 +15,7 @@ export default function PrivacyPolicy() {
   }, [])
 
   useEffect(() => {
-    fetch(`${API_URL}/policy/privacy`)
+    cachedFetch(`${API_URL}/policy/privacy`)
       .then(r => r.json())
       .then(data => {
         setSections(Array.isArray(data.sections) ? data.sections : [])

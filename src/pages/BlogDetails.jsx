@@ -1,3 +1,4 @@
+import cachedFetch from '../utils/cachedFetch'
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 
@@ -26,7 +27,7 @@ export default function BlogDetails() {
       try {
         setLoading(true)
 
-        const response = await fetch(`${API_URL}/blogs/${id}`)
+        const response = await cachedFetch(`${API_URL}/blogs/${id}`)
 
         const text = await response.text()
 
@@ -54,7 +55,7 @@ export default function BlogDetails() {
 
     const fetchRecentPosts = async () => {
       try {
-        const response = await fetch(`${API_URL}/blogs/recent?limit=5`)
+        const response = await cachedFetch(`${API_URL}/blogs/recent?limit=5`)
         if (!response.ok) return
         const data = await response.json()
         setRecentPosts(data)

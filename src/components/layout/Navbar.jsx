@@ -1,3 +1,4 @@
+import cachedFetch from '../../utils/cachedFetch'
 import { useState, useEffect, useRef } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
@@ -51,7 +52,7 @@ export default function Navbar() {
   useEffect(() => {
     const fetchHeadline = async () => {
       try {
-        const res  = await fetch(`${API_URL}/home`)
+        const res  = await cachedFetch(`${API_URL}/home`)
         const data = await res.json()
         if (Array.isArray(data.headlineBanner) && data.headlineBanner.length > 0) {
           setHeadlineMessages(data.headlineBanner.map(h => h.text).filter(Boolean))
@@ -65,7 +66,7 @@ export default function Navbar() {
     const fetchCategories = async () => {
       try {
         setLoadingCategories(true)
-        const res  = await fetch(`${API_URL}/categories`)
+        const res  = await cachedFetch(`${API_URL}/categories`)
         const data = await res.json()
         setDbCategories(Array.isArray(data) ? data : [])
       } catch { setDbCategories([]) }

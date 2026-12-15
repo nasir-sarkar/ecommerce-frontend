@@ -1,3 +1,4 @@
+import cachedFetch from '../utils/cachedFetch'
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import Container from '../components/common/Container'
@@ -18,7 +19,7 @@ export default function Categories() {
       try {
         setLoading(true)
         setError(null)
-        const res = await fetch(`${API_URL}/categories`)
+        const res = await cachedFetch(`${API_URL}/categories`)
         if (!res.ok) throw new Error(`Server error: ${res.status}`)
         const data = await res.json()
         setCategorySections(data)

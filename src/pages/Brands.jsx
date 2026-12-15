@@ -1,3 +1,4 @@
+import cachedFetch from '../utils/cachedFetch'
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Container from '../components/common/Container'
@@ -19,7 +20,7 @@ export default function Brands() {
     const fetchBrands = async () => {
       try {
         setLoading(true)
-        const res = await fetch(`${API_URL}/brands/active`)
+        const res = await cachedFetch(`${API_URL}/brands/active`)
         const json = await res.json()
         if (!json.success) throw new Error(json.message || 'Failed to load brands')
         setBrands(json.data.brands || [])

@@ -1,3 +1,4 @@
+import cachedFetch from '../utils/cachedFetch'
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import Container from '../components/common/Container'
@@ -182,7 +183,7 @@ export default function FlashSaleDealProducts() {
     const load = async () => {
       try {
         setLoading(true)
-        const res  = await fetch(`${API_URL}/flash-sale/deals/${dealId}/products`)
+        const res  = await cachedFetch(`${API_URL}/flash-sale/deals/${dealId}/products`)
         if (!res.ok) throw new Error('Deal not found')
         const json = await res.json()
         setDeal(json.deal)

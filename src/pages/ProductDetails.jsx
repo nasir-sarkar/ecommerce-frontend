@@ -1,3 +1,4 @@
+import cachedFetch from '../utils/cachedFetch'
 import { useState, useEffect, useRef } from 'react'
 import { useParams, Link, useNavigate, useLocation } from 'react-router-dom'
 import Container from '../components/common/Container'
@@ -105,13 +106,13 @@ export default function ProductDetails() {
     const load = async () => {
       try {
         setLoading(true)
-        const res  = await fetch(`${API_URL}/products/${id}`)
+        const res  = await cachedFetch(`${API_URL}/products/${id}`)
         if (!res.ok) throw new Error('Product not found')
         const data = await res.json()
         setProduct(data)
         setMainImg(data.image || PH)
         if (data.category) {
-          const r  = await fetch(`${API_URL}/products?category=${encodeURIComponent(data.category)}&limit=7`)
+          const r  = await cachedFetch(`${API_URL}/products?category=${encodeURIComponent(data.category)}&limit=7`)
           if (r.ok) {
             const rd = await r.json()
             setRelatedProducts((rd.products || []).filter(p => p._id !== id).slice(0, 6))

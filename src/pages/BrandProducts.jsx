@@ -1,3 +1,4 @@
+import cachedFetch from '../utils/cachedFetch'
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import Container from '../components/common/Container'
@@ -63,7 +64,7 @@ export default function BrandProducts() {
   useEffect(() => {
     const fetchBrandLogo = async () => {
       try {
-        const res  = await fetch(`${API_URL}/brands/active`)
+        const res  = await cachedFetch(`${API_URL}/brands/active`)
         const json = await res.json()
         if (json.success && json.data?.brands) {
           const match = json.data.brands.find(
@@ -81,7 +82,7 @@ export default function BrandProducts() {
     const fetch_ = async () => {
       setLoading(true)
       try {
-        const res  = await fetch(`${API_URL}/products?limit=500`)
+        const res  = await cachedFetch(`${API_URL}/products?limit=500`)
         const data = await res.json()
         const all  = (data.products || []).filter(
           p => p.brand?.toLowerCase() === decoded.toLowerCase()

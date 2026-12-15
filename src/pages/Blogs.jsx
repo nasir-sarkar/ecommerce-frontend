@@ -1,3 +1,4 @@
+import cachedFetch from '../utils/cachedFetch'
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Container from '../components/common/Container'
@@ -37,7 +38,7 @@ export default function Blogs() {
       
       console.log('Fetching blogs from:', url) // Debug log
       
-      const response = await fetch(url)
+      const response = await cachedFetch(url)
       
       if (!response.ok) {
         throw new Error('Failed to fetch blogs')
@@ -60,7 +61,7 @@ export default function Blogs() {
   // Fetch categories
   const fetchCategories = async () => {
     try {
-      const response = await fetch(`${API_URL}/blogs/categories`)
+      const response = await cachedFetch(`${API_URL}/blogs/categories`)
       if (!response.ok) {
         throw new Error('Failed to fetch categories')
       }
@@ -75,7 +76,7 @@ export default function Blogs() {
   // Fetch recent posts
   const fetchRecentPosts = async () => {
     try {
-      const response = await fetch(`${API_URL}/blogs/recent?limit=5`)
+      const response = await cachedFetch(`${API_URL}/blogs/recent?limit=5`)
       if (!response.ok) {
         throw new Error('Failed to fetch recent posts')
       }

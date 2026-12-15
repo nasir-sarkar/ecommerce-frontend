@@ -1,3 +1,4 @@
+import cachedFetch from '../utils/cachedFetch'
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Container from '../components/common/Container'
@@ -109,7 +110,7 @@ export default function FlashSale() {
   useEffect(() => {
     const fetchFlashSale = async () => {
       try {
-        const res  = await fetch(`${API_URL}/flash-sale`)
+        const res  = await cachedFetch(`${API_URL}/flash-sale`)
         const json = await res.json()
         setFlashData(json)
       } catch (err) {
